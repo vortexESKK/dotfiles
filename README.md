@@ -2,7 +2,7 @@
 
 Personal Linux desktop configuration focused on Hyprland, customization, automation and reproducibility.
 
-Repository: https://github.com/LuftKranz/dotfiles
+Repository: https://github.com/vortexESKK/dotfiles
 
 ## Overview
 
@@ -112,3 +112,9 @@ The goal is to reproduce the desktop environment as closely as possible while ad
 These are personal dotfiles, not a universal Linux setup. Compatibility may vary depending on distribution, hardware, drivers and software versions.
 
 Always review scripts and configuration files before using them.
+
+## Detailed restoration map
+
+For the exhaustive file-by-file mapping, expected installation destinations,
+known path issues, symlink warnings and AI restoration procedure, read
+[docs/AI_RESTORE_MAP.md](docs/AI_RESTORE_MAP.md).
