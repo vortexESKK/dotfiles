@@ -35,7 +35,6 @@ OFFICIAL=(
     quickshell
     waybar
     rofi
-    dunst
     kitty
     zsh
     fastfetch
