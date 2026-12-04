@@ -28,18 +28,31 @@ Essa regra vale independentemente de usar Arch, CachyOS, Artix, Gentoo ou outra 
 - O clone NÃO é o destino das configurações.
 - Nunca criar links das configurações apontando para dentro do clone.
 
-## 3. Regras de mapeamento
+## 3. Mapeamento dos diretórios reais
 
-| Origem no Git | Destino absoluto |
+Estes são os caminhos reais deste usuário.
+
+| Origem no repositório | Destino real |
 |---|---|
-| `config/<caminho>` | `/home/vortex/.config/<caminho>` |
-| `home/<arquivo>` | `/home/vortex/<arquivo>` |
-| `local/bin/<arquivo>` | `/home/vortex/.local/bin/<arquivo>` |
-| `assets/<arquivo>` | Permanece no repositório |
-| `README.md`, `.gitignore`, `docs/` | Permanecem no repositório |
+| `config/btop/` | `/home/vortex/.config/btop/` |
+| `config/cava/` | `/home/vortex/.config/cava/` |
+| `config/fastfetch/` | `/home/vortex/.config/fastfetch/` |
+| `config/hypr/` | `/home/vortex/.config/hypr/` |
+| `config/kitty/` | `/home/vortex/.config/kitty/` |
+| `config/matugen/` | `/home/vortex/.config/matugen/` |
+| `config/oh-my-posh/` | `/home/vortex/.config/oh-my-posh/` |
+| `config/quickshell/` | `/home/vortex/.config/quickshell/` |
+| `config/rofi/` | `/home/vortex/.config/rofi/` |
+| `config/systemd/` | `/home/vortex/.config/systemd/` |
+| `config/waybar/` | `/home/vortex/.config/waybar/` |
+| `home/.zshenv` | `/home/vortex/.zshenv` |
+| `home/.zshrc` | `/home/vortex/.zshrc` |
+| `local/bin/` | `/home/vortex/.local/bin/` |
 
-Não usar `~/projects/dotfiles`, `~/projects/dotfiles-fix.BKBc35` ou qualquer
-outro diretório de clone como destino de instalação.
+Preservar a estrutura e os nomes originais. Nunca usar o clone Git como destino.
+Nunca substituir `/home/vortex` por outro caminho.
+
+Arquivos de documentação e imagens em `assets/` permanecem no repositório.
 
 ## 4. Inventário completo: origem e destino de cada arquivo
 
