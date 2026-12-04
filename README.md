@@ -118,3 +118,7 @@ Always review scripts and configuration files before using them.
 For the exhaustive file-by-file mapping, expected installation destinations,
 known path issues, symlink warnings and AI restoration procedure, read
 [docs/AI_RESTORE_MAP.md](docs/AI_RESTORE_MAP.md).
+
+## AI restoration map
+
+See [docs/AI_RESTORE_MAP.md](docs/AI_RESTORE_MAP.md) for the mandatory `vortex` user identity and the exhaustive file-by-file absolute installation paths.

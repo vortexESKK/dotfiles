@@ -1,232 +1,217 @@
-# AI Restoration Map
+# AI RESTORATION MAP
 
-> Mapa de restauração dos dotfiles. Leia este documento e o README antes de
-> executar qualquer instalação ou sobrescrever configurações.
+> Documento de referência para restaurar este rice após reinstalar Linux.
+> Os caminhos abaixo são destinos reais de instalação, não caminhos do clone Git.
 
-## 1. Identificação
+## 1. Identidade obrigatória
 
-- Repositório: `https://github.com/vortexESKK/dotfiles`
-- Branch verificada: `main`
-- Diretório local usado na auditoria: `~/projects/dotfiles-fix.BKBc35`
-- Home da instalação auditada: `/home/vortex`
-- Auditoria dos caminhos locais: `2026-12-04`
-
-O caminho do clone é apenas onde o Git foi baixado. **Ele não é o destino
-de instalação das configurações.** Em outra instalação, o clone pode ficar
-em qualquer diretório.
-
-## 2. Regras obrigatórias de mapeamento
-
-| Origem no repositório | Destino na instalação |
+| Propriedade | Valor obrigatório |
 |---|---|
-| `config/<caminho>` | `~/.config/<caminho>` |
-| `home/<arquivo>` | `~/<arquivo>` |
-| `local/bin/<arquivo>` | `~/.local/bin/<arquivo>` |
-| `assets/<arquivo>` | permanece no repositório |
-| `README.md`, `.gitignore`, `docs/` | permanecem no repositório |
+| Usuário Linux | `vortex` |
+| Home | `/home/vortex` |
+| Configurações | `/home/vortex/.config/` |
+| Executáveis pessoais | `/home/vortex/.local/bin/` |
+| Arquivos pessoais | `/home/vortex/` |
 
-Exemplos importantes:
+**REGRA ABSOLUTA:** o usuário Linux deve ser `vortex` em todas as distribuições.
+Não substituir por outro nome, não deduzir o nome a partir da distro e não
+adaptar os caminhos automaticamente. Se `vortex` ainda não existir, a instalação
+deve criar/configurar esse usuário antes de restaurar os arquivos.
 
-- `config/rofi/config.rasi` → `~/.config/rofi/config.rasi`
-- `config/rofi/rasi_files/shared-colors.rasi` → `~/.config/rofi/rasi_files/shared-colors.rasi`
-- `config/hypr/hyprland.lua` → `~/.config/hypr/hyprland.lua`
-- `home/.zshrc` → `~/.zshrc`
-- `local/bin/screenshot-area.sh` → `~/.local/bin/screenshot-area.sh`
+Essa regra vale independentemente de usar Arch, CachyOS, Artix, Gentoo ou outra distro.
 
-**Nunca** instale configurações em `~/projects/dotfiles/` ou
-`~/projects/dotfiles-fix.BKBc35/`. Esses caminhos são clones do Git,
-não diretórios de configuração do usuário.
+## 2. Repositório
 
-## 3. Inventário completo dos arquivos versionados
+- URL: https://github.com/vortexESKK/dotfiles
+- Branch: `main`
+- O clone pode estar em qualquer diretório.
+- O clone NÃO é o destino das configurações.
+- Nunca criar links das configurações apontando para dentro do clone.
 
-A tabela abaixo lista individualmente todos os arquivos rastreados pelo Git
-no momento da auditoria. O destino é calculado pelas regras da seção 2.
+## 3. Regras de mapeamento
 
-| Arquivo no repositório | Destino correto | Estado observado em 2026-12-04 |
+| Origem no Git | Destino absoluto |
+|---|---|
+| `config/<caminho>` | `/home/vortex/.config/<caminho>` |
+| `home/<arquivo>` | `/home/vortex/<arquivo>` |
+| `local/bin/<arquivo>` | `/home/vortex/.local/bin/<arquivo>` |
+| `assets/<arquivo>` | Permanece no repositório |
+| `README.md`, `.gitignore`, `docs/` | Permanecem no repositório |
+
+Não usar `~/projects/dotfiles`, `~/projects/dotfiles-fix.BKBc35` ou qualquer
+outro diretório de clone como destino de instalação.
+
+## 4. Inventário completo: origem e destino de cada arquivo
+
+Cada linha abaixo contém o caminho de origem e o destino absoluto. Não é
+necessário deduzir caminhos usando abreviações como `~`.
+
+| Arquivo no repositório | Caminho exato de destino | Estado observado |
 |---|---|---|
-| `.gitignore` | `(somente no repositório)` | Não se aplica |
-| `README.md` | `(somente no repositório)` | Não se aplica |
-| `assets/konata-arch-banner.svg` | `(somente no repositório)` | Não se aplica |
-| `config/btop/btop.conf` | `~/.config/btop/btop.conf` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/config` | `~/.config/cava/config` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/bar_spectrum.frag` | `~/.config/cava/shaders/bar_spectrum.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/eye_of_phi.frag` | `~/.config/cava/shaders/eye_of_phi.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/northern_lights.frag` | `~/.config/cava/shaders/northern_lights.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/orion_circle.frag` | `~/.config/cava/shaders/orion_circle.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/orion_circle_rotate.frag` | `~/.config/cava/shaders/orion_circle_rotate.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/orion_saturn_core.frag` | `~/.config/cava/shaders/orion_saturn_core.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/orion_saturn_subring.frag` | `~/.config/cava/shaders/orion_saturn_subring.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/pass_through.vert` | `~/.config/cava/shaders/pass_through.vert` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/spectrogram.frag` | `~/.config/cava/shaders/spectrogram.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/shaders/winamp_line_style_spectrum.frag` | `~/.config/cava/shaders/winamp_line_style_spectrum.frag` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/themes/solarized_dark` | `~/.config/cava/themes/solarized_dark` | Existe; conteúdo idêntico ao repositório |
-| `config/cava/themes/tricolor` | `~/.config/cava/themes/tricolor` | Existe; conteúdo idêntico ao repositório |
-| `config/fastfetch/arch.txt` | `~/.config/fastfetch/arch.txt` | Existe; conteúdo idêntico ao repositório |
-| `config/fastfetch/config.jsonc` | `~/.config/fastfetch/config.jsonc` | Existe; conteúdo idêntico ao repositório |
-| `config/hyfetch.json` | `~/.config/hyfetch.json` | Existe; conteúdo idêntico ao repositório |
-| `config/hypr/assets/wallpaper.jpg` | `~/.config/hypr/assets/wallpaper.jpg` | Existe; conteúdo idêntico ao repositório |
-| `config/hypr/assets/wallpaper.png` | `~/.config/hypr/assets/wallpaper.png` | Existe; conteúdo idêntico ao repositório |
-| `config/hypr/hyprland.lua` | `~/.config/hypr/hyprland.lua` | Existe; conteúdo DIFERENTE do repositório |
-| `config/hypr/hyprlock.conf` | `~/.config/hypr/hyprlock.conf` | Existe; conteúdo idêntico ao repositório |
-| `config/kitty/kitty.conf` | `~/.config/kitty/kitty.conf` | Existe; conteúdo DIFERENTE do repositório |
-| `config/kitty/theme.conf` | `~/.config/kitty/theme.conf` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/config.toml` | `~/.config/matugen/config.toml` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/fastfetch.jsonc` | `~/.config/matugen/templates/fastfetch.jsonc` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/hyprland.sh` | `~/.config/matugen/templates/hyprland.sh` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/kitty.conf` | `~/.config/matugen/templates/kitty.conf` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/ohmyposh.json` | `~/.config/matugen/templates/ohmyposh.json` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/ohmyposh.palette` | `~/.config/matugen/templates/ohmyposh.palette` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/rofi.rasi` | `~/.config/matugen/templates/rofi.rasi` | Existe; conteúdo idêntico ao repositório |
-| `config/matugen/templates/waybar.css` | `~/.config/matugen/templates/waybar.css` | Existe; conteúdo idêntico ao repositório |
-| `config/oh-my-posh/theme.omp.json` | `~/.config/oh-my-posh/theme.omp.json` | Existe; conteúdo DIFERENTE do repositório |
-| `config/quickshell/hyprquickpaper/.gitignore` | `~/.config/quickshell/hyprquickpaper/.gitignore` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/CONTRIBUTING.md` | `~/.config/quickshell/hyprquickpaper/CONTRIBUTING.md` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/README.md` | `~/.config/quickshell/hyprquickpaper/README.md` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/cache.sh` | `~/.config/quickshell/hyprquickpaper/cache.sh` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/components/ColorsAdapter.qml` | `~/.config/quickshell/hyprquickpaper/components/ColorsAdapter.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/components/ConfigAdapter.qml` | `~/.config/quickshell/hyprquickpaper/components/ConfigAdapter.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/components/PathFinder.qml` | `~/.config/quickshell/hyprquickpaper/components/PathFinder.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/components/Persistence.qml` | `~/.config/quickshell/hyprquickpaper/components/Persistence.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/components/Selector.qml` | `~/.config/quickshell/hyprquickpaper/components/Selector.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/components/SelectorItem.qml` | `~/.config/quickshell/hyprquickpaper/components/SelectorItem.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/config.json` | `~/.config/quickshell/hyprquickpaper/config.json` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/select.sh` | `~/.config/quickshell/hyprquickpaper/select.sh` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/set-wallpaper.sh` | `~/.config/quickshell/hyprquickpaper/set-wallpaper.sh` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/shell.qml` | `~/.config/quickshell/hyprquickpaper/shell.qml` | Existe; conteúdo idêntico ao repositório |
-| `config/quickshell/hyprquickpaper/switch.sh` | `~/.config/quickshell/hyprquickpaper/switch.sh` | Existe; conteúdo idêntico ao repositório |
-| `config/rofi/config.rasi` | `~/.config/rofi/config.rasi` | LINK SIMBÓLICO quebrado: `/home/vortex/projects/dotfiles/config/rofi/config.rasi` |
-| `config/rofi/rasi_files/shared-colors.rasi` | `~/.config/rofi/rasi_files/shared-colors.rasi` | LINK SIMBÓLICO atualmente aponta para `/home/vortex/projects/dotfiles/config/rofi/rasi_files/shared-colors.rasi` |
-| `config/rofi/rasi_files/shared-fonts.rasi` | `~/.config/rofi/rasi_files/shared-fonts.rasi` | Existe; conteúdo idêntico ao repositório |
-| `config/rofi/rasi_files/style-2.rasi` | `~/.config/rofi/rasi_files/style-2.rasi` | Existe; conteúdo idêntico ao repositório |
-| `config/systemd/user/awww.service` | `~/.config/systemd/user/awww.service` | Existe; conteúdo idêntico ao repositório |
-| `config/systemd/user/default.target.wants/appimagelauncherd.service` | `~/.config/systemd/user/default.target.wants/appimagelauncherd.service` | LINK SIMBÓLICO atualmente aponta para `/usr/local/lib/systemd/user/appimagelauncherd.service` |
-| `config/systemd/user/default.target.wants/awww.service` | `~/.config/systemd/user/default.target.wants/awww.service` | LINK SIMBÓLICO atualmente aponta para `/home/vortex/.config/systemd/user/awww.service` |
-| `config/systemd/user/default.target.wants/mpvpaper.service` | `~/.config/systemd/user/default.target.wants/mpvpaper.service` | LINK SIMBÓLICO atualmente aponta para `/home/vortex/.config/systemd/user/mpvpaper.service` |
-| `config/systemd/user/default.target.wants/restore-wallpaper.service` | `~/.config/systemd/user/default.target.wants/restore-wallpaper.service` | LINK SIMBÓLICO atualmente aponta para `/home/vortex/.config/systemd/user/restore-wallpaper.service` |
-| `config/systemd/user/default.target.wants/wallpaper-cache.service` | `~/.config/systemd/user/default.target.wants/wallpaper-cache.service` | LINK SIMBÓLICO atualmente aponta para `/home/vortex/.config/systemd/user/wallpaper-cache.service` |
-| `config/systemd/user/mpvpaper.service` | `~/.config/systemd/user/mpvpaper.service` | Existe; conteúdo idêntico ao repositório |
-| `config/systemd/user/restore-wallpaper.service` | `~/.config/systemd/user/restore-wallpaper.service` | Existe; conteúdo idêntico ao repositório |
-| `config/systemd/user/wallpaper-cache.service` | `~/.config/systemd/user/wallpaper-cache.service` | Existe; conteúdo idêntico ao repositório |
-| `config/waybar/colors.css` | `~/.config/waybar/colors.css` | Existe; conteúdo DIFERENTE do repositório |
-| `config/waybar/config.jsonc` | `~/.config/waybar/config.jsonc` | Existe; conteúdo idêntico ao repositório |
-| `config/waybar/style.css` | `~/.config/waybar/style.css` | Existe; conteúdo idêntico ao repositório |
-| `home/.zshenv` | `~/.zshenv` | Existe; conteúdo idêntico ao repositório |
-| `home/.zshrc` | `~/.zshrc` | Existe; conteúdo DIFERENTE do repositório |
-| `local/bin/awww-daemon-session.sh` | `~/.local/bin/awww-daemon-session.sh` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/mpvpaper-session.sh` | `~/.local/bin/mpvpaper-session.sh` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/pipes.sh` | `~/.local/bin/pipes.sh` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/restore-wallpaper.sh` | `~/.local/bin/restore-wallpaper.sh` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/saturate-fastfetch.py` | `~/.local/bin/saturate-fastfetch.py` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/screenshot-area.sh` | `~/.local/bin/screenshot-area.sh` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/start-awww.sh` | `~/.local/bin/start-awww.sh` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/toggle-waybar` | `~/.local/bin/toggle-waybar` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/update-omp-palette.py` | `~/.local/bin/update-omp-palette.py` | Existe; conteúdo idêntico ao repositório |
-| `local/bin/wallpaper-random` | `~/.local/bin/wallpaper-random` | Existe; conteúdo idêntico ao repositório |
+| `.gitignore` | `Somente no repositório: .gitignore` | Não se aplica |
+| `README.md` | `Somente no repositório: README.md` | Não se aplica |
+| `assets/konata-arch-banner.svg` | `Somente no repositório: assets/konata-arch-banner.svg` | Não se aplica |
+| `config/btop/btop.conf` | `/home/vortex/.config/btop/btop.conf` | Existe; idêntico ao Git |
+| `config/cava/config` | `/home/vortex/.config/cava/config` | Existe; idêntico ao Git |
+| `config/cava/shaders/bar_spectrum.frag` | `/home/vortex/.config/cava/shaders/bar_spectrum.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/eye_of_phi.frag` | `/home/vortex/.config/cava/shaders/eye_of_phi.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/northern_lights.frag` | `/home/vortex/.config/cava/shaders/northern_lights.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/orion_circle.frag` | `/home/vortex/.config/cava/shaders/orion_circle.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/orion_circle_rotate.frag` | `/home/vortex/.config/cava/shaders/orion_circle_rotate.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/orion_saturn_core.frag` | `/home/vortex/.config/cava/shaders/orion_saturn_core.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/orion_saturn_subring.frag` | `/home/vortex/.config/cava/shaders/orion_saturn_subring.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/pass_through.vert` | `/home/vortex/.config/cava/shaders/pass_through.vert` | Existe; idêntico ao Git |
+| `config/cava/shaders/spectrogram.frag` | `/home/vortex/.config/cava/shaders/spectrogram.frag` | Existe; idêntico ao Git |
+| `config/cava/shaders/winamp_line_style_spectrum.frag` | `/home/vortex/.config/cava/shaders/winamp_line_style_spectrum.frag` | Existe; idêntico ao Git |
+| `config/cava/themes/solarized_dark` | `/home/vortex/.config/cava/themes/solarized_dark` | Existe; idêntico ao Git |
+| `config/cava/themes/tricolor` | `/home/vortex/.config/cava/themes/tricolor` | Existe; idêntico ao Git |
+| `config/fastfetch/arch.txt` | `/home/vortex/.config/fastfetch/arch.txt` | Existe; idêntico ao Git |
+| `config/fastfetch/config.jsonc` | `/home/vortex/.config/fastfetch/config.jsonc` | Existe; idêntico ao Git |
+| `config/hyfetch.json` | `/home/vortex/.config/hyfetch.json` | Existe; idêntico ao Git |
+| `config/hypr/assets/wallpaper.jpg` | `/home/vortex/.config/hypr/assets/wallpaper.jpg` | Existe; idêntico ao Git |
+| `config/hypr/assets/wallpaper.png` | `/home/vortex/.config/hypr/assets/wallpaper.png` | Existe; idêntico ao Git |
+| `config/hypr/hyprland.lua` | `/home/vortex/.config/hypr/hyprland.lua` | Existe; DIFERENTE do Git |
+| `config/hypr/hyprlock.conf` | `/home/vortex/.config/hypr/hyprlock.conf` | Existe; idêntico ao Git |
+| `config/kitty/kitty.conf` | `/home/vortex/.config/kitty/kitty.conf` | Existe; DIFERENTE do Git |
+| `config/kitty/theme.conf` | `/home/vortex/.config/kitty/theme.conf` | Existe; idêntico ao Git |
+| `config/matugen/config.toml` | `/home/vortex/.config/matugen/config.toml` | Existe; idêntico ao Git |
+| `config/matugen/templates/fastfetch.jsonc` | `/home/vortex/.config/matugen/templates/fastfetch.jsonc` | Existe; idêntico ao Git |
+| `config/matugen/templates/hyprland.sh` | `/home/vortex/.config/matugen/templates/hyprland.sh` | Existe; idêntico ao Git |
+| `config/matugen/templates/kitty.conf` | `/home/vortex/.config/matugen/templates/kitty.conf` | Existe; idêntico ao Git |
+| `config/matugen/templates/ohmyposh.json` | `/home/vortex/.config/matugen/templates/ohmyposh.json` | Existe; idêntico ao Git |
+| `config/matugen/templates/ohmyposh.palette` | `/home/vortex/.config/matugen/templates/ohmyposh.palette` | Existe; idêntico ao Git |
+| `config/matugen/templates/rofi.rasi` | `/home/vortex/.config/matugen/templates/rofi.rasi` | Existe; idêntico ao Git |
+| `config/matugen/templates/waybar.css` | `/home/vortex/.config/matugen/templates/waybar.css` | Existe; idêntico ao Git |
+| `config/oh-my-posh/theme.omp.json` | `/home/vortex/.config/oh-my-posh/theme.omp.json` | Existe; DIFERENTE do Git |
+| `config/quickshell/hyprquickpaper/.gitignore` | `/home/vortex/.config/quickshell/hyprquickpaper/.gitignore` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/CONTRIBUTING.md` | `/home/vortex/.config/quickshell/hyprquickpaper/CONTRIBUTING.md` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/README.md` | `/home/vortex/.config/quickshell/hyprquickpaper/README.md` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/cache.sh` | `/home/vortex/.config/quickshell/hyprquickpaper/cache.sh` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/components/ColorsAdapter.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/components/ColorsAdapter.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/components/ConfigAdapter.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/components/ConfigAdapter.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/components/PathFinder.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/components/PathFinder.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/components/Persistence.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/components/Persistence.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/components/Selector.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/components/Selector.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/components/SelectorItem.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/components/SelectorItem.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/config.json` | `/home/vortex/.config/quickshell/hyprquickpaper/config.json` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/select.sh` | `/home/vortex/.config/quickshell/hyprquickpaper/select.sh` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/set-wallpaper.sh` | `/home/vortex/.config/quickshell/hyprquickpaper/set-wallpaper.sh` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/shell.qml` | `/home/vortex/.config/quickshell/hyprquickpaper/shell.qml` | Existe; idêntico ao Git |
+| `config/quickshell/hyprquickpaper/switch.sh` | `/home/vortex/.config/quickshell/hyprquickpaper/switch.sh` | Existe; idêntico ao Git |
+| `config/rofi/config.rasi` | `/home/vortex/.config/rofi/config.rasi` | LINK SIMBÓLICO quebrado → /home/vortex/projects/dotfiles/config/rofi/config.rasi |
+| `config/rofi/rasi_files/shared-colors.rasi` | `/home/vortex/.config/rofi/rasi_files/shared-colors.rasi` | LINK SIMBÓLICO atual → /home/vortex/projects/dotfiles/config/rofi/rasi_files/shared-colors.rasi |
+| `config/rofi/rasi_files/shared-fonts.rasi` | `/home/vortex/.config/rofi/rasi_files/shared-fonts.rasi` | Existe; idêntico ao Git |
+| `config/rofi/rasi_files/style-2.rasi` | `/home/vortex/.config/rofi/rasi_files/style-2.rasi` | Existe; idêntico ao Git |
+| `config/systemd/user/awww.service` | `/home/vortex/.config/systemd/user/awww.service` | Existe; idêntico ao Git |
+| `config/systemd/user/default.target.wants/appimagelauncherd.service` | `/home/vortex/.config/systemd/user/default.target.wants/appimagelauncherd.service` | LINK SIMBÓLICO atual → /usr/local/lib/systemd/user/appimagelauncherd.service |
+| `config/systemd/user/default.target.wants/awww.service` | `/home/vortex/.config/systemd/user/default.target.wants/awww.service` | LINK SIMBÓLICO atual → /home/vortex/.config/systemd/user/awww.service |
+| `config/systemd/user/default.target.wants/mpvpaper.service` | `/home/vortex/.config/systemd/user/default.target.wants/mpvpaper.service` | LINK SIMBÓLICO atual → /home/vortex/.config/systemd/user/mpvpaper.service |
+| `config/systemd/user/default.target.wants/restore-wallpaper.service` | `/home/vortex/.config/systemd/user/default.target.wants/restore-wallpaper.service` | LINK SIMBÓLICO atual → /home/vortex/.config/systemd/user/restore-wallpaper.service |
+| `config/systemd/user/default.target.wants/wallpaper-cache.service` | `/home/vortex/.config/systemd/user/default.target.wants/wallpaper-cache.service` | LINK SIMBÓLICO atual → /home/vortex/.config/systemd/user/wallpaper-cache.service |
+| `config/systemd/user/mpvpaper.service` | `/home/vortex/.config/systemd/user/mpvpaper.service` | Existe; idêntico ao Git |
+| `config/systemd/user/restore-wallpaper.service` | `/home/vortex/.config/systemd/user/restore-wallpaper.service` | Existe; idêntico ao Git |
+| `config/systemd/user/wallpaper-cache.service` | `/home/vortex/.config/systemd/user/wallpaper-cache.service` | Existe; idêntico ao Git |
+| `config/waybar/colors.css` | `/home/vortex/.config/waybar/colors.css` | Existe; DIFERENTE do Git |
+| `config/waybar/config.jsonc` | `/home/vortex/.config/waybar/config.jsonc` | Existe; idêntico ao Git |
+| `config/waybar/style.css` | `/home/vortex/.config/waybar/style.css` | Existe; idêntico ao Git |
+| `home/.zshenv` | `/home/vortex/.zshenv` | Existe; idêntico ao Git |
+| `home/.zshrc` | `/home/vortex/.zshrc` | Existe; DIFERENTE do Git |
+| `local/bin/awww-daemon-session.sh` | `/home/vortex/.local/bin/awww-daemon-session.sh` | Existe; idêntico ao Git |
+| `local/bin/mpvpaper-session.sh` | `/home/vortex/.local/bin/mpvpaper-session.sh` | Existe; idêntico ao Git |
+| `local/bin/pipes.sh` | `/home/vortex/.local/bin/pipes.sh` | Existe; idêntico ao Git |
+| `local/bin/restore-wallpaper.sh` | `/home/vortex/.local/bin/restore-wallpaper.sh` | Existe; idêntico ao Git |
+| `local/bin/saturate-fastfetch.py` | `/home/vortex/.local/bin/saturate-fastfetch.py` | Existe; idêntico ao Git |
+| `local/bin/screenshot-area.sh` | `/home/vortex/.local/bin/screenshot-area.sh` | Existe; idêntico ao Git |
+| `local/bin/start-awww.sh` | `/home/vortex/.local/bin/start-awww.sh` | Existe; idêntico ao Git |
+| `local/bin/toggle-waybar` | `/home/vortex/.local/bin/toggle-waybar` | Existe; idêntico ao Git |
+| `local/bin/update-omp-palette.py` | `/home/vortex/.local/bin/update-omp-palette.py` | Existe; idêntico ao Git |
+| `local/bin/wallpaper-random` | `/home/vortex/.local/bin/wallpaper-random` | Existe; idêntico ao Git |
 
-Total de arquivos rastreados nesta auditoria: **78**.
+Total de arquivos de origem listados: **78**.
 
-## 4. Diferenças encontradas na instalação auditada
+## 5. Rofi: destino obrigatório
 
-Os seguintes arquivos existiam no destino esperado, mas tinham conteúdo
-diferente da versão rastreada no Git:
+Os arquivos Rofi devem ser arquivos reais dentro destas pastas:
 
-- `config/hypr/hyprland.lua` → `~/.config/hypr/hyprland.lua`
-- `config/kitty/kitty.conf` → `~/.config/kitty/kitty.conf`
-- `config/oh-my-posh/theme.omp.json` → `~/.config/oh-my-posh/theme.omp.json`
-- `config/waybar/colors.css` → `~/.config/waybar/colors.css`
-- `home/.zshrc` → `~/.zshrc`
+- `config/rofi/config.rasi` → `/home/vortex/.config/rofi/config.rasi`
+- `config/rofi/rasi_files/shared-colors.rasi` → `/home/vortex/.config/rofi/rasi_files/shared-colors.rasi`
+- `config/rofi/rasi_files/shared-fonts.rasi` → `/home/vortex/.config/rofi/rasi_files/shared-fonts.rasi`
+- `config/rofi/rasi_files/style-2.rasi` → `/home/vortex/.config/rofi/rasi_files/style-2.rasi`
 
-Não escolher automaticamente qual versão é a correta. Antes de restaurar,
-comparar as versões e perguntar ao usuário se a diferença puder representar
-uma alteração intencional. Não descartar alterações locais silenciosamente.
+Não criar links para `~/projects/dotfiles` ou para outro clone. O diretório
+do repositório é apenas a origem da cópia.
 
-## 5. Links simbólicos e Rofi
+## 6. Arquivos locais diferentes do Git
 
-Na instalação auditada, estes dois destinos estavam ligados a um clone antigo
-em `~/projects/dotfiles/`:
+Durante a auditoria anterior foram encontradas diferenças nestes destinos:
 
-- `~/.config/rofi/config.rasi`
-- `~/.config/rofi/rasi_files/shared-colors.rasi`
+- `/home/vortex/.config/hypr/hyprland.lua`
+- `/home/vortex/.config/kitty/kitty.conf`
+- `/home/vortex/.config/oh-my-posh/theme.omp.json`
+- `/home/vortex/.config/waybar/colors.css`
+- `/home/vortex/.zshrc`
 
-Um desses links estava quebrado. Isso é um problema da instalação atual,
-não faz parte do mapeamento desejado.
+A coluna de estado da tabela registra a comparação feita na auditoria atual.
+Não descartar versões locais diferentes sem backup e comparação.
 
-Na restauração, os arquivos de Rofi devem ficar diretamente nos seus
-respectivos caminhos dentro de `~/.config/rofi/`. Não criar links apontando
-para o clone do Git. Copiar os arquivos do repositório para os destinos
-corretos, preservando os diretórios `rasi_files/`.
+## 7. Matugen e arquivos gerados
 
-Os arquivos em `config/systemd/user/default.target.wants/` são links de
-ativação de serviços do systemd. Inspecionar os alvos e recriá-los apenas
-quando o sistema de destino usar systemd e os serviços correspondentes
-estiverem instalados. Não tratar esses links como arquivos comuns.
+Fontes e templates ficam em `/home/vortex/.config/matugen/`.
 
-## 6. Matugen e arquivos gerados
+- Configuração: `/home/vortex/.config/matugen/config.toml`
+- Templates: `/home/vortex/.config/matugen/templates/`
+- Scripts de hooks: `/home/vortex/.local/bin/saturate-fastfetch.py`
+- Script de paleta: `/home/vortex/.local/bin/update-omp-palette.py`
 
-`~/.config/matugen/` contém a configuração e os templates-fonte.
-Os arquivos em `~/.cache/` são saídas geradas e não devem ser tratados
-como arquivos-fonte do repositório.
+Os caminhos absolutos de `config.toml` devem apontar para `/home/vortex/`.
+O template Rofi deve gerar sua paleta em:
+`/home/vortex/.config/rofi/rasi_files/shared-colors.rasi`.
 
-A configuração atual usa templates para:
+Arquivos em `/home/vortex/.cache/` são saídas geradas. Não os tratar como
+fontes versionadas nem substituir os templates por arquivos de cache.
+Restaurar os scripts antes de executar os hooks.
 
-- Kitty: template em `~/.config/matugen/templates/kitty.conf`.
-- Hyprland: template em `~/.config/matugen/templates/hyprland.sh`.
-- Waybar: template em `~/.config/matugen/templates/waybar.css`.
-- Rofi: template em `~/.config/matugen/templates/rofi.rasi`.
-- Oh My Posh: templates `ohmyposh.json` e `ohmyposh.palette`.
-- Fastfetch: template em `~/.config/matugen/templates/fastfetch.jsonc`.
+## 8. Systemd
 
-Os caminhos absolutos dentro de `config/matugen/config.toml` devem ser
-inspecionados na restauração. Adaptar caminhos que contenham `/home/vortex/`
-ao nome e ao diretório home reais do novo usuário. Em particular, conferir
-o destino de saída do template Rofi: ele deve apontar para
-`~/.config/rofi/rasi_files/shared-colors.rasi`, nunca para dentro do clone.
+As unidades em `/home/vortex/.config/systemd/user/` são específicas do systemd.
+Inspecionar cada unidade antes de habilitar. Os links em `default.target.wants/`
+são mecanismos de ativação, não arquivos comuns.
 
-O hook `saturate-fastfetch.py` e o hook `update-omp-palette.py` dependem
-dos scripts em `~/.local/bin/`. Restaurar os scripts antes de executar
-esses hooks.
+Se a distro usar OpenRC ou outro init sem systemd, não tentar habilitar essas
+unidades. Só procurar alternativa se o usuário quiser preservar a funcionalidade.
 
-## 7. Systemd e compatibilidade
+## 9. Restauração
 
-Os serviços em `config/systemd/user/` são específicos do systemd.
-Antes de habilitá-los, inspecionar cada unidade, seus comandos, dependências
-e caminhos. Não habilitar tudo automaticamente.
+1. Confirmar a distribuição, o init, a sessão gráfica, GPU e drivers.
+2. Garantir que o usuário Linux se chama `vortex` e que seu home é `/home/vortex`.
+3. Inspecionar o repositório e suas dependências.
+4. Fazer backup de qualquer destino que já exista.
+5. Comparar arquivos existentes com as versões do Git.
+6. Copiar `config/` para `/home/vortex/.config/` preservando subpastas.
+7. Copiar `home/` para `/home/vortex/`, incluindo arquivos ocultos.
+8. Copiar `local/bin/` para `/home/vortex/.local/bin/` preservando permissões.
+9. Corrigir e conferir caminhos absolutos dos hooks do Matugen.
+10. Tratar Rofi como arquivos locais, sem links para o clone.
+11. Habilitar serviços somente depois de verificar o init e as dependências.
+12. Testar cada componente individualmente.
 
-Se o sistema novo usar OpenRC ou outro init sem systemd, não tentar habilitar
-essas unidades. Procurar uma alternativa compatível somente se o usuário
-quiser manter a funcionalidade.
+## 10. Regras obrigatórias para futuras IAs
 
-## 8. Ordem recomendada de restauração
-
-1. Identificar distribuição, init, sessão gráfica, GPU e usuário.
-2. Ler o README e este mapa; listar os arquivos rastreados com `git ls-files`.
-3. Inspecionar dependências e versões dos programas usados.
-4. Fazer backup dos destinos que já existirem.
-5. Comparar arquivos existentes com os do repositório antes de sobrescrever.
-6. Restaurar `config/` em `~/.config/`, respeitando os caminhos da tabela.
-7. Restaurar `home/` no diretório home, preservando nomes ocultos.
-8. Restaurar `local/bin/` em `~/.local/bin/` e conferir permissões executáveis.
-9. Adaptar caminhos absolutos e hooks do Matugen.
-10. Inspecionar os serviços antes de habilitar qualquer unidade.
-11. Restaurar e testar os componentes por etapas.
-
-## 9. Instruções para futuras IAs
-
-- Este mapa e o conteúdo atual do Git são a referência para os destinos.
-- Não inferir destinos a partir do caminho onde o repositório foi clonado.
-- Não usar `~/projects/dotfiles` como destino de configuração.
-- Não criar links simbólicos para dentro do clone do Git.
-- Não sobrescrever arquivos diferentes sem backup e comparação.
-- Não inventar dependências; inspecionar os arquivos e scripts reais.
-- Não presumir que todos os programas estão instalados.
-- Não habilitar serviços sem verificar o init e as dependências.
+- O usuário é sempre `vortex`.
+- O home é sempre `/home/vortex`.
+- Os destinos absolutos da tabela são a referência definitiva.
+- Nunca instalar configurações dentro do clone Git.
+- Nunca criar symlinks para dentro do clone Git.
+- Nunca substituir `vortex` por outro nome automaticamente.
+- Nunca sobrescrever diferenças locais sem backup e comparação.
+- Nunca habilitar serviços systemd em sistemas sem systemd.
 - Preservar permissões executáveis dos scripts.
-- Se houver dúvida sobre uma alteração local, perguntar antes de descartá-la.
+- Inspecionar os arquivos reais antes de instalar dependências.
+- Não presumir que todos os componentes são obrigatórios.
+- Perguntar antes de descartar alterações locais.
 
-## 10. Limites deste inventário
+## 11. Limitações
 
-Este documento descreve os arquivos rastreados pelo Git e os destinos
-esperados. Não significa que todos os programas estejam instalados ou que
-todos os componentes sejam obrigatórios. Configurações geradas, arquivos
-não rastreados e dependências externas precisam ser identificados durante
-a restauração.
+Este inventário cobre os arquivos rastreados pelo Git nesta revisão.
+Dependências externas, arquivos não versionados, configurações geradas e
+programas instalados devem ser verificados separadamente.
