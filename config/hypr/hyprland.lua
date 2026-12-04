@@ -134,7 +134,7 @@ hl.bind("SUPER + ALT + O", hl.dsp.exec_cmd("$HOME/.local/bin/toggle-waybar"))
 
 -- Atalhos básicos
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar"))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("dolphin"))
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + S", hl.dsp.window.float({ action = "toggle" }))
 
@@ -160,17 +160,6 @@ for i = 1, 10 do
     hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
     hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
-
--- Navegação
-
-
-hl.bind("SUPER + Z", hl.dsp.focus({ workspace = "-1" }))
-hl.bind("SUPER + X", hl.dsp.focus({ workspace = "+1" }))
-hl.bind("SUPER + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" }))
-hl.bind("SUPER + SHIFT + X", hl.dsp.window.move({ workspace = "+1" }))
-
-
-
 
 -- Áudio e brilho
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"))
