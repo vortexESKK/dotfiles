@@ -4,7 +4,8 @@
     "color": {
       "1": "blue",
       "2": "magenta"
-    }
+    },
+    "source": "arch"
   },
   "display": {
     "brightColor": true,
