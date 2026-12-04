@@ -3,7 +3,7 @@
 
 local terminal = "kitty"
 local browser = "firefox"
-local menu = "rofi -show drun"
+local menu = "rofi -show drun -theme ~/.config/rofi/rasi_files/style-2.rasi"
 
 -- Monitor interno e monitores conectados: detecção automática.
 hl.monitor({
