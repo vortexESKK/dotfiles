@@ -123,7 +123,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("dunst")
     hl.exec_cmd("bash /home/vortex/.cache/matugen/hyprland-colors.sh")
-    hl.exec_cmd("bash /home/vortex/.local/bin/start-infinite-desktop.sh")
 end)
 
 -- Atalhos solicitados
@@ -163,32 +162,15 @@ for i = 1, 10 do
 end
 
 -- Navegação
-hl.bind("SUPER + LEFT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/navigate_windows.py left"))
-hl.bind("SUPER + RIGHT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/navigate_windows.py right"))
-hl.bind("SUPER + UP", hl.dsp.exec_cmd("python3 /home/vortex/scripts/navigate_windows.py up"))
-hl.bind("SUPER + DOWN", hl.dsp.exec_cmd("python3 /home/vortex/scripts/navigate_windows.py down"))
 
-hl.bind("SUPER + D", hl.dsp.exec_cmd("python3 /home/vortex/scripts/floating_tile_toggle.py"))
 
 hl.bind("SUPER + Z", hl.dsp.focus({ workspace = "-1" }))
 hl.bind("SUPER + X", hl.dsp.focus({ workspace = "+1" }))
 hl.bind("SUPER + SHIFT + Z", hl.dsp.window.move({ workspace = "-1" }))
 hl.bind("SUPER + SHIFT + X", hl.dsp.window.move({ workspace = "+1" }))
 
-hl.bind("SUPER + ALT + LEFT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window_tiled.py left"))
-hl.bind("SUPER + ALT + RIGHT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window_tiled.py right"))
-hl.bind("SUPER + ALT + UP", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window_tiled.py up"))
-hl.bind("SUPER + ALT + DOWN", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window_tiled.py down"))
 
-hl.bind("SUPER + SHIFT + LEFT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window.py left"), { repeating = true })
-hl.bind("SUPER + SHIFT + RIGHT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window.py right"), { repeating = true })
-hl.bind("SUPER + SHIFT + UP", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window.py up"), { repeating = true })
-hl.bind("SUPER + SHIFT + DOWN", hl.dsp.exec_cmd("python3 /home/vortex/scripts/move_window.py down"), { repeating = true })
 
-hl.bind("SUPER + CTRL + LEFT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/resize_window.py left"), { repeating = true })
-hl.bind("SUPER + CTRL + RIGHT", hl.dsp.exec_cmd("python3 /home/vortex/scripts/resize_window.py right"), { repeating = true })
-hl.bind("SUPER + CTRL + UP", hl.dsp.exec_cmd("python3 /home/vortex/scripts/resize_window.py up"), { repeating = true })
-hl.bind("SUPER + CTRL + DOWN", hl.dsp.exec_cmd("python3 /home/vortex/scripts/resize_window.py down"), { repeating = true })
 
 -- Áudio e brilho
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"))
