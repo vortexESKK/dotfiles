@@ -1,0 +1,303 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+HOME_DIR="${HOME:-/home/vortex}"
+MODE="dry-run"
+
+usage() {
+    cat <<'EOF'
+DOTFILES RESTORE
+
+Uso:
+  ./setup.sh             Simular restauração
+  ./setup.sh --dry-run   Simular restauração
+  ./setup.sh --apply     Aplicar restauração
+  ./setup.sh --help      Mostrar ajuda
+
+Arquivos substituídos são preservados em backup.
+Links de ativação do systemd ficam em uma pasta separada.
+Nenhum serviço é ativado automaticamente.
+EOF
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run) MODE="dry-run" ;;
+        --apply) MODE="apply" ;;
+        --help|-h) usage; exit 0 ;;
+        *) echo "[ERRO] Argumento inválido: $arg"; usage; exit 2 ;;
+    esac
+done
+
+if [[ "$EUID" -eq 0 ]]; then
+    echo "[ERRO] Execute como usuário normal, sem sudo."
+    exit 1
+fi
+
+if [[ ! -d "$HOME_DIR" || ! -w "$HOME_DIR" ]]; then
+    echo "[ERRO] Diretório HOME inválido ou sem permissão: $HOME_DIR"
+    exit 1
+fi
+
+if git -C "$SCRIPT_DIR" rev-parse --show-toplevel >/dev/null 2>&1; then
+    REPO="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
+    mapfile -d '' -t FILES < <(git -C "$REPO" ls-files -z)
+else
+    REPO="$SCRIPT_DIR"
+    mapfile -d '' -t FILES < <(
+        find "$REPO" -mindepth 1 \
+            \( -path "$REPO/.git" -o -path "$REPO/.git/*" \) -prune -o \
+            \( -type f -o -type l \) -print0
+    )
+    for i in "${!FILES[@]}"; do
+        FILES[$i]="${FILES[$i]#"$REPO"/}"
+    done
+fi
+
+TIMESTAMP="$(date +%Y%m%d-%H%M%S)-$$"
+BACKUP="$HOME_DIR/.local/state/dotfiles-backups/$TIMESTAMP"
+BACKUP_CREATED=0
+PLANNED=0
+IDENTICAL=0
+IGNORED=0
+RESTORED=0
+FAILED=0
+
+destination() {
+    case "$1" in
+        config/systemd/user/default.target.wants/*)
+            printf '%s\n' \
+                "$HOME_DIR/.local/share/dotfiles/deferred-systemd/default.target.wants/${1##*/}"
+            ;;
+        config/*)
+            printf '%s\n' "$HOME_DIR/.config/${1#config/}"
+            ;;
+        home/*)
+            printf '%s\n' "$HOME_DIR/${1#home/}"
+            ;;
+        local/bin/*)
+            printf '%s\n' "$HOME_DIR/.local/bin/${1#local/bin/}"
+            ;;
+        assets/*)
+            printf '%s\n' "$HOME_DIR/.local/share/dotfiles/assets/${1#assets/}"
+            ;;
+        docs/*)
+            printf '%s\n' "$HOME_DIR/.local/share/doc/dotfiles/${1#docs/}"
+            ;;
+        README.md|.gitignore)
+            printf '%s\n' "$HOME_DIR/.local/share/doc/dotfiles/$1"
+            ;;
+        setup.sh|install-deps.sh)
+            printf '%s\n' "$HOME_DIR/.local/share/dotfiles/$1"
+            ;;
+        .git/*)
+            return 1
+            ;;
+        *)
+            printf '%s\n' "$HOME_DIR/.local/share/doc/dotfiles/repository/$1"
+            ;;
+    esac
+}
+
+same_content() {
+    local src="$1" dst="$2"
+
+    if [[ -L "$src" ]]; then
+        [[ -L "$dst" ]] && [[ "$(readlink "$src")" == "$(readlink "$dst")" ]]
+    elif [[ -f "$src" && ! -L "$src" ]]; then
+        [[ -f "$dst" && ! -L "$dst" ]] && cmp -s "$src" "$dst"
+    else
+        return 1
+    fi
+}
+
+echo "======================================"
+echo "       ARCH LINUX - DOTFILES RESTORE"
+echo "======================================"
+echo "Origem: $REPO"
+echo "Destino: $HOME_DIR"
+echo "Arquivos: ${#FILES[@]}"
+echo "Modo: $MODE"
+echo
+
+for source in "${FILES[@]}"; do
+    [[ -n "$source" ]] || continue
+    SRC="$REPO/$source"
+
+    if [[ ! -f "$SRC" && ! -L "$SRC" ]]; then
+        echo "[ERRO] Origem inválida: $SRC"
+        exit 1
+    fi
+
+    if ! DEST="$(destination "$source")"; then
+        IGNORED=$((IGNORED + 1))
+        continue
+    fi
+
+    if [[ -e "$DEST" || -L "$DEST" ]] && same_content "$SRC" "$DEST"; then
+        echo "[IGUAL] $source"
+        IDENTICAL=$((IDENTICAL + 1))
+        continue
+    fi
+
+    echo "[RESTAURAR] $source -> $DEST"
+    PLANNED=$((PLANNED + 1))
+
+    [[ "$MODE" == "dry-run" ]] && continue
+
+    mkdir -p "$(dirname "$DEST")"
+
+    BACKUP_DEST=""
+
+    if [[ -e "$DEST" || -L "$DEST" ]]; then
+        RELATIVE="${DEST#"$HOME_DIR"/}"
+        BACKUP_DEST="$BACKUP/$RELATIVE"
+
+        if (( BACKUP_CREATED == 0 )); then
+            mkdir -p "$BACKUP"
+            BACKUP_CREATED=1
+        fi
+
+        mkdir -p "$(dirname "$BACKUP_DEST")"
+        mv -- "$DEST" "$BACKUP_DEST"
+        echo "  [BACKUP] $BACKUP_DEST"
+    fi
+
+    if cp -a -- "$SRC" "$DEST"; then
+        RESTORED=$((RESTORED + 1))
+    else
+        echo "[ERRO] Falha ao copiar: $source"
+        FAILED=$((FAILED + 1))
+
+        rm -rf -- "$DEST"
+        if [[ -n "$BACKUP_DEST" && ( -e "$BACKUP_DEST" || -L "$BACKUP_DEST" ) ]]; then
+            mv -- "$BACKUP_DEST" "$DEST"
+        fi
+    fi
+done
+
+if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
+    echo
+    echo "========== INSTALANDO DEPENDÊNCIAS =========="
+
+    if [[ ! -f "$REPO/install-deps.sh" ]]; then
+        echo "[ERRO] install-deps.sh não encontrado."
+        exit 1
+    fi
+
+    bash "$REPO/install-deps.sh" --apply --aur
+
+    echo
+    echo "========== AJUSTANDO CAMINHOS DO MATUGEN =========="
+
+    for config in \
+        "$HOME_DIR/.config/matugen/config.toml" \
+        "$HOME_DIR/.config/hypr/hyprland.lua"; do
+        if [[ -f "$config" ]]; then
+            sed -i "s|/home/vortex|$HOME_DIR|g" "$config"
+        fi
+    done
+
+    mkdir -p "$HOME_DIR/.cache/matugen"
+
+    echo
+    echo "========== GERANDO PALETA INICIAL =========="
+
+    WALLPAPER="$HOME_DIR/.config/hypr/assets/wallpaper.jpg"
+    if [[ -f "$WALLPAPER" ]]; then
+        matugen image "$WALLPAPER"
+    else
+        echo "[AVISO] Wallpaper padrão não encontrado; Matugen não foi executado."
+    fi
+
+    BUILD_ROOT="$HOME_DIR/.local/src/dotfiles-extras"
+    mkdir -p "$BUILD_ROOT" "$HOME_DIR/.local/bin"
+
+    echo
+    echo "========== LAVAT =========="
+
+    if [[ ! -d "$BUILD_ROOT/lavat/.git" ]]; then
+        git clone https://github.com/AngelJumbo/lavat.git "$BUILD_ROOT/lavat"
+    else
+        git -C "$BUILD_ROOT/lavat" pull --ff-only
+    fi
+
+    make -C "$BUILD_ROOT/lavat" PREFIX="$HOME_DIR/.local" install
+
+    echo
+    echo "========== POKÉMON COLORSCRIPTS =========="
+
+    if [[ ! -d "$BUILD_ROOT/pokemon-colorscripts/.git" ]]; then
+        git clone https://gitlab.com/phoneybadger/pokemon-colorscripts.git \
+            "$BUILD_ROOT/pokemon-colorscripts"
+    else
+        git -C "$BUILD_ROOT/pokemon-colorscripts" pull --ff-only
+    fi
+
+    (
+        cd "$BUILD_ROOT/pokemon-colorscripts"
+        sudo ./install.sh
+    )
+
+    echo
+    echo "========== OH MY POSH =========="
+
+    OMP_INSTALLER="$(mktemp)"
+    trap 'rm -f "$OMP_INSTALLER"' EXIT
+
+    curl -fsSL https://ohmyposh.dev/install.sh -o "$OMP_INSTALLER"
+    bash "$OMP_INSTALLER" -d "$HOME_DIR/.local/bin"
+    rm -f "$OMP_INSTALLER"
+    trap - EXIT
+
+    if [[ ! -f "$HOME_DIR/.config/oh-my-posh/theme.omp.json" ]]; then
+        echo "[ERRO] Tema Oh My Posh não encontrado após restauração."
+        exit 1
+    fi
+
+    echo
+    echo "========== POKÉMON NO ZSH =========="
+
+    ZSHRC="$HOME_DIR/.zshrc"
+    if [[ -f "$ZSHRC" ]] &&
+       ! grep -Fq 'pokemon-colorscripts -r' "$ZSHRC"; then
+        cat >> "$ZSHRC" <<'ZSH'
+
+# Pokémon Colorscripts
+if command -v pokemon-colorscripts >/dev/null 2>&1; then
+    pokemon-colorscripts -r
+fi
+ZSH
+    fi
+
+    echo
+    echo "Extras instalados."
+fi
+
+echo
+echo "========== RESUMO =========="
+echo "Arquivos encontrados: ${#FILES[@]}"
+echo "Planejados: $PLANNED"
+echo "Idênticos: $IDENTICAL"
+echo "Ignorados: $IGNORED"
+
+if [[ "$MODE" == "dry-run" ]]; then
+    echo "SIMULAÇÃO: nenhuma alteração realizada."
+    echo "Para aplicar: ./setup.sh --apply"
+else
+    echo "Restaurados: $RESTORED"
+    echo "Falhas: $FAILED"
+
+    if (( BACKUP_CREATED )); then
+        echo "Backup: $BACKUP"
+    else
+        echo "Nenhum backup necessário."
+    fi
+fi
+
+echo
+echo "Links de ativação do systemd preservados separadamente."
+echo "Nenhum serviço foi ativado."
+
+(( FAILED == 0 ))

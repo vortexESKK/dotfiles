@@ -18,7 +18,7 @@ post_hook = ""
 
 [templates.rofi]
 input_path = "/home/vortex/.config/matugen/templates/rofi.rasi"
-output_path = "/home/vortex/projects/dotfiles/config/rofi/rasi_files/shared-colors.rasi"
+output_path = "/home/vortex/.config/rofi/rasi_files/shared-colors.rasi"
 
 [templates.ohmyposh]
 input_path = "/home/vortex/.config/matugen/templates/ohmyposh.palette"
