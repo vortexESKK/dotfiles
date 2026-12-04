@@ -35,5 +35,19 @@ logo["1"] = "@16"
 logo["2"] = "@17"
 target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
-subprocess.run(["pkill", "-SIGUSR1", "-x", "kitty"], check=False)
+kitty_pid = subprocess.run(
+    ["pgrep", "-xo", "kitty"],
+    capture_output=True, text=True
+).stdout.strip()
+
+if kitty_pid:
+    socket = f"unix:/tmp/kitty-{kitty_pid}"
+    result = subprocess.run([
+        "kitten", "@", f"--to={socket}",
+        "set-colors", "--all", "--configured", str(palette)
+    ], check=False)
+    if result.returncode:
+        print(f"Falha ao atualizar Kitty pelo socket {socket}")
+else:
+    print("Nenhum processo Kitty encontrado.")
 print(f"Logo atualizada: {c1} / {c2}")
