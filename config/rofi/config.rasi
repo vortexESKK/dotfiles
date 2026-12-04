@@ -12,10 +12,10 @@ configuration {
 
 * {
 	// bg:				#151515;
-	bg:				#0f1417;
-	fg:				#dfe3e7;
-	accent:				#92cef5;
-	button:				#41484d;
+	bg:				#181115;
+	fg:				#eddfe4;
+	accent:				#f8b1dd;
+	button:				#4f444a;
 
 	background-color:		@bg;
 	text-color:			@fg;
