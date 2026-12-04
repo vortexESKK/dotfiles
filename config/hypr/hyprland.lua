@@ -38,15 +38,20 @@ hl.config({
         inactive_opacity = 1.0,
         shadow = {
             enabled = true,
-            range = 4,
+            range = 10,
             render_power = 3,
             color = "rgba(1a1a1aee)",
         },
         blur = {
             enabled = true,
-            size = 3,
-            passes = 1,
+            size = 5,
+            passes = 3,
+            ignore_opacity = true,
             vibrancy = 0.1696,
+        
+            new_optimizations = true,
+        
+            xray = false,
         },
     },
 
@@ -71,6 +76,7 @@ hl.config({
         disable_hyprland_logo = false,
     },
 })
+
 
 -- Animações Naoeoxyz
 hl.curve("md3_decel", {

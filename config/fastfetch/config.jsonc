@@ -1,97 +1,58 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-  "logo": {
-    "type": "auto",
-    "source": "/home/vortex/.config/fastfetch/arch.txt",
-    "width": 5,
-    "height": 10,
-    "padding": {
-      "top": 2,
-      "left": 8,
-      "right": 3
-    }
-  },
-  "display": {
-    "separator": " : "
-  },
   "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
     {
-      "type": "custom",
-      "format": "┌────────────────────────────────────────────────┐"
+      "type": "command",
+      "key": "OS Age",
+      "text": "echo $(( ($(date +%s) - $(date -d '2026-12-03' +%s)) / 86400 )) days"
     },
     {
-      "type": "os",
-      "key": "  󰣇 OS",
-      "format": "{2}",
-      "keyColor": "red"
-    },
-    {
-      "type": "kernel",
-      "key": "   Kernel",
-      "format": "{2}",
-      "keyColor": "red"
-    },
-    {
-      "type": "packages",
-      "key": "  󰏗 Packages",
-      "keyColor": "green"
+      "type": "shell",
+      "format": "Zsh"
     },
     {
       "type": "display",
-      "key": "  󰍹 Display",
-      "format": "{1}x{2} @ {3}Hz",
-      "keyColor": "green"
+      "key": "Display",
+      "format": "{1}x{2} in 15\", 165 Hz"
     },
-    {
-      "type": "terminal",
-      "key": "   Terminal",
-      "keyColor": "yellow"
-    },
-    {
-      "type": "wm",
-      "key": "  󱗃 WM",
-      "format": "{2}",
-      "keyColor": "yellow"
-    },
-    {
-      "type": "custom",
-      "format": "└────────────────────────────────────────────────┘"
-    },
-    "break",
+    "de",
+    "wm",
+    "wmtheme",
+    "theme",
+    "icons",
+    "font",
+    "cursor",
+    "terminal",
+    "terminalfont",
     {
       "type": "cpu",
-      "format": "{1}",
-      "key": "   CPU",
-      "keyColor": "blue"
+      "format": "i7-13620H @ 4.90 GHz"
     },
     {
       "type": "gpu",
-      "format": "{1} {2}",
-      "key": "  󰊴 GPU",
-      "keyColor": "blue"
+      "key": "GPU",
+      "hideType": "integrated",
+      "format": "GeForce RTX 4050 Mobile"
+    },
+    "memory",
+    "swap",
+    {
+      "type": "disk",
+      "key": "Disk (/home)",
+      "format": "{1} / {2} ({3})",
+      "folders": ["/"]
     },
     {
-      "type": "memory",
-      "key": "   RAM",
-      "keyColor": "red"
+      "type": "disk",
+      "key": "Disk",
+      "folders": ["/home"]
     },
-    {
-      "type": "uptime",
-      "key": "  󱫐 Uptime",
-      "keyColor": "red"
-    },
-    {
-      "type": "custom",
-      "format": "┌────────────────────────────────────────────────┐"
-    },
-    {
-      "type": "colors",
-      "paddingLeft": 2,
-      "symbol": "circle"
-    },
-    {
-      "type": "custom",
-      "format": "└────────────────────────────────────────────────┘"
-    }
+    "battery"
   ]
 }
