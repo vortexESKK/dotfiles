@@ -4,7 +4,9 @@
     "color": {
       "1": "{{colors.primary.dark.hex}}",
       "2": "{{colors.tertiary.dark.hex}}"
-    }
+    },
+    "type": "builtin",
+    "source": "arch"
   },
   "display": {
     "brightColor": true,
@@ -18,7 +20,10 @@
   "modules": [
     "title",
     "separator",
-    "os",
+    {
+      "type": "os",
+      "format": "Arch Linux {arch}"
+    },
     "host",
     "kernel",
     "uptime",

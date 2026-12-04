@@ -5,7 +5,8 @@
       "1": "blue",
       "2": "magenta"
     },
-    "source": "arch"
+    "source": "arch",
+    "type": "builtin"
   },
   "display": {
     "brightColor": true,
@@ -19,7 +20,10 @@
   "modules": [
     "title",
     "separator",
-    "os",
+    {
+      "type": "os",
+      "format": "Arch Linux {arch}"
+    },
     "host",
     "kernel",
     "uptime",
