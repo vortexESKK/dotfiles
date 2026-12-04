@@ -1,0 +1,22 @@
+eval "$(oh-my-posh init zsh --config "$HOME/.config/oh-my-posh/theme.omp.json")"
+
+# Canal exclusivo desta sessão
+MATUGEN_FIFO="$HOME/.cache/matugen/omp-refresh-$$"
+[[ -p "$MATUGEN_FIFO" ]] || mkfifo "$MATUGEN_FIFO"
+exec {MATUGEN_FD}<>"$MATUGEN_FIFO"
+
+__matugen_refresh() {
+    local fd="$1"
+    local message
+    IFS= read -r -u "$fd" message || return 0
+    omp_repaint_prompt
+    zle -R
+}
+
+zle -N __matugen_refresh
+zle -F -w "$MATUGEN_FD" __matugen_refresh
+
+zshexit() {
+    zle -F "$MATUGEN_FD" 2>/dev/null
+    rm -f "$MATUGEN_FIFO"
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Regenerate Wallpaper Thumbnails
+
+[Service]
+Type=oneshot
+Environment=FORCE_CACHE=1
+ExecStart=/usr/bin/bash %h/.config/quickshell/hyprquickpaper/cache.sh %h/.config/quickshell/hyprquickpaper
+
+[Install]
+WantedBy=default.target

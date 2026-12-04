@@ -1,0 +1,6 @@
+black={{colors.on_primary.dark.hex}}
+white={{colors.on_background.dark.hex}}
+yellow={{colors.primary.dark.hex}}
+orange={{colors.secondary.dark.hex}}
+green={{colors.tertiary.dark.hex}}
+blue={{colors.primary_container.dark.hex}}

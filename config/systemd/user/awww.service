@@ -1,0 +1,11 @@
+[Unit]
+Description=Awww Wallpaper Daemon
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/awww-daemon-session.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

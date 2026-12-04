@@ -1,0 +1,12 @@
+[Unit]
+Description=Restore Last Selected Wallpaper
+Requires=awww.service wallpaper-cache.service
+After=awww.service wallpaper-cache.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%t/awww-session.env
+ExecStart=/bin/bash %h/.local/bin/restore-wallpaper.sh
+
+[Install]
+WantedBy=default.target

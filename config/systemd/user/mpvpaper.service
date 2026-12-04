@@ -1,0 +1,13 @@
+[Unit]
+Description=Animated Wallpaper Daemon
+Requires=awww.service
+After=awww.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/mpvpaper-session.sh
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

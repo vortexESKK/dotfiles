@@ -1,0 +1,26 @@
+[config]
+source_color_index = 0
+
+[templates.kitty]
+input_path = "/home/vortex/.config/matugen/templates/kitty.conf"
+output_path = "/home/vortex/.cache/wal/colors-kitty.conf"
+post_hook = "pkill -SIGUSR1 -x kitty || true"
+
+[templates.hyprland]
+input_path = "/home/vortex/.config/matugen/templates/hyprland.sh"
+output_path = "/home/vortex/.cache/matugen/hyprland-colors.sh"
+post_hook = "bash /home/vortex/.cache/matugen/hyprland-colors.sh"
+
+[templates.waybar]
+input_path = "/home/vortex/.config/matugen/templates/waybar.css"
+output_path = "/home/vortex/.config/waybar/colors.css"
+post_hook = ""
+
+[templates.rofi]
+input_path = "/home/vortex/.config/matugen/templates/rofi.rasi"
+output_path = "/home/vortex/.config/rofi/config.rasi"
+
+[templates.ohmyposh]
+input_path = "/home/vortex/.config/matugen/templates/ohmyposh.palette"
+output_path = "/home/vortex/.cache/matugen/ohmyposh.palette"
+post_hook = "python /home/vortex/.local/bin/update-omp-palette.py"
