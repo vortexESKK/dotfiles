@@ -24,3 +24,9 @@ output_path = "/home/vortex/projects/dotfiles/config/rofi/rasi_files/shared-colo
 input_path = "/home/vortex/.config/matugen/templates/ohmyposh.palette"
 output_path = "/home/vortex/.cache/matugen/ohmyposh.palette"
 post_hook = "python /home/vortex/.local/bin/update-omp-palette.py"
+
+
+[templates.fastfetch]
+input_path = "/home/vortex/.config/matugen/templates/fastfetch.jsonc"
+output_path = "/home/vortex/.cache/matugen/fastfetch.jsonc"
+post_hook = ""

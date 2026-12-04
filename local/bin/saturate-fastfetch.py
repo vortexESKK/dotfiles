@@ -26,7 +26,7 @@ c2 = saturate(logo["2"])
 
 text = palette.read_text()
 for index, color in ((16, c1), (17, c2)):
-    text = re.sub(rf"(?m)^color{index}\\s+.*$", "", text)
+    text = re.sub(rf"(?m)^color{index}\s+.*$", "", text)
     text = text.rstrip() + f"\ncolor{index} {color}\n"
 
 palette.write_text(text)
