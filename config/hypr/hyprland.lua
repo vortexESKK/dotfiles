@@ -189,7 +189,7 @@ hl.window_rule({
 hl.window_rule({
     name = "float-steam",
     match = { class = "^steam$" },
-    float = true,
+    float = false,
 })
 
 hl.window_rule({

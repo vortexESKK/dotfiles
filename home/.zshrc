@@ -20,3 +20,9 @@ zshexit() {
     zle -F "$MATUGEN_FD" 2>/dev/null
     rm -f "$MATUGEN_FIFO"
 }
+
+
+# Fastfetch: sempre usar a configuração do dotfiles
+fastfetch() {
+    command /usr/bin/fastfetch --config "$HOME/.config/fastfetch/config.jsonc" "$@"
+}
