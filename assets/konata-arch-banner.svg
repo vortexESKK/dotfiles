@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+<defs>
+<linearGradient id="b"><stop stop-color="#080d25"/><stop offset="1" stop-color="#29205b"/></linearGradient>
+<linearGradient id="a"><stop stop-color="#1793d1"/><stop offset="1" stop-color="#a98bff"/></linearGradient>
+</defs>
+<rect width="1200" height="320" rx="18" fill="url(#b)"/>
+<path d="M0 270L150 100 300 270M850 320L1050 100 1200 270" fill="none" stroke="#657ee8" opacity=".2" stroke-width="2"/>
+<g fill="#f5a6db"><circle cx="70" cy="65" r="4"/><circle cx="380" cy="90" r="3"/><circle cx="760" cy="40" r="4"/><circle cx="1100" cy="75" r="3"/><circle cx="900" cy="260" r="4"/></g>
+<g transform="translate(75 38)">
+<path d="M15 235Q-5 80 95 25Q210-35 250 100L230 245Z" fill="#1855b8"/>
+<path d="M35 110Q40 25 145 35Q235 40 225 145Q215 220 130 220Q40 210 35 110" fill="#f8dce9"/>
+<path d="M25 120Q-5 25 80 5L115 55 160 0 170 50 230 20 240 135Q175 75 130 95Q75 75 25 150" fill="#2676dc"/>
+<path d="M65 135q25-24 48 0q-25 22-48 0m53 0q25-24 48 0q-25 22-48 0" fill="#263e7e"/>
+<circle cx="92" cy="135" r="6" fill="#8de4ff"/><circle cx="145" cy="135" r="6" fill="#8de4ff"/>
+<path d="M100 170q20 18 40 0" fill="none" stroke="#bd668e" stroke-width="4"/>
+<path d="M25 235Q120 190 235 240L250 280H10Z" fill="#e6eaff"/>
+</g>
+<g transform="translate(510 65)" fill="url(#a)">
+<path d="M100 0L0 200l100-55 100 55z"/>
+</g>
+<g font-family="monospace">
+<text x="755" y="125" fill="#83caff" font-size="18" letter-spacing="5">ARCH LINUX • HYPRLAND</text>
+<text x="755" y="195" fill="#f0eaff" font-size=" fifty" font-size="50" font-weight="bold">vortex's rice</text>
+<text x="755" y="238" fill="#f5a6db" font-size="23">♡ KONATA IZUMI EDITION ♡</text>
+<path d="M755 260H1120" stroke="#657ee8" stroke-width="2"/>
+<text x="755" y="292" fill="#9eb8ff" font-size="13" letter-spacing="3">KEEP IT COMFY. KEEP IT ARCH.</text>
+</g>
+</svg>
