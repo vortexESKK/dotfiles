@@ -50,4 +50,5 @@ case "$EXTENSION" in
 esac
 
 matugen image "$PREVIEW" -m dark
+python3 "$HOME/.local/bin/saturate-fastfetch.py"
 echo "Wallpaper aplicado: $WALLPAPER"
