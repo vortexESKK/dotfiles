@@ -25,7 +25,7 @@ Primarily designed for Arch Linux and Arch-based distributions.
 - **Cava / btop:** terminal utilities.
 - **GTK:** application appearance configuration.
 - **Systemd user services:** user-level automation.
-- **Scripts:** wallpaper tools, Infinite Desktop and Hyprland helpers.
+- **Scripts:** wallpaper tools and Hyprland helpers.
 
 ## Dependencies
 
