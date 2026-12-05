@@ -1,18 +1,9 @@
 #!/usr/bin/env bash
 
-# BEGIN FASTFETCH DYNAMIC PALETTE
-_FASTFETCH_SETUP_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -f "$_FASTFETCH_SETUP_ROOT/local/bin/saturate-fastfetch.py" ]]; then
-    install -Dm755 "$_FASTFETCH_SETUP_ROOT/local/bin/saturate-fastfetch.py" \
-        "$HOME/.local/bin/saturate-fastfetch.py"
-fi
-unset _FASTFETCH_SETUP_ROOT
-# END FASTFETCH DYNAMIC PALETTE
-
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-HOME_DIR="${HOME:-/home/vortex}"
+HOME_DIR="${HOME:?HOME não definido}"
 MODE="dry-run"
 
 usage() {
@@ -199,27 +190,49 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     bash "$REPO/install-deps.sh" --apply --aur
 
     echo
-    echo "========== AJUSTANDO CAMINHOS DO MATUGEN =========="
+    echo "========== PREPARANDO WALLPAPER E MATUGEN =========="
 
-    for config in \
-        "$HOME_DIR/.config/matugen/config.toml" \
-        "$HOME_DIR/.config/hypr/hyprland.lua"; do
-        if [[ -f "$config" ]]; then
-            sed -i "s|/home/vortex|$HOME_DIR|g" "$config"
-        fi
-    done
+    systemctl --user daemon-reload
 
-    mkdir -p "$HOME_DIR/.cache/matugen"
+    WALLPAPER_DIR="$HOME_DIR/Pictures/wallpapers"
+    CURRENT="$HOME_DIR/.cache/quickshell/hyprquickpaper/.current"
+    DEFAULT_SOURCE="$HOME_DIR/.config/hypr/assets/wallpaper.jpg"
+    DEFAULT_WALLPAPER="$WALLPAPER_DIR/dotfiles-default.jpg"
+    SET_WALLPAPER="$HOME_DIR/.config/quickshell/hyprquickpaper/set-wallpaper.sh"
 
-    echo
-    echo "========== GERANDO PALETA INICIAL =========="
+    mkdir -p "$WALLPAPER_DIR" "$HOME_DIR/.cache/matugen"
 
-    WALLPAPER="$HOME_DIR/.config/hypr/assets/wallpaper.jpg"
-    if [[ -f "$WALLPAPER" ]]; then
-        matugen image "$WALLPAPER"
-    else
-        echo "[AVISO] Wallpaper padrão não encontrado; Matugen não foi executado."
+    WALLPAPER=""
+    if [[ -s "$CURRENT" ]]; then
+        IFS= read -r WALLPAPER < "$CURRENT" || true
     fi
+
+    case "$WALLPAPER" in
+        "$WALLPAPER_DIR"/*)
+            [[ -f "$WALLPAPER" ]] || WALLPAPER=""
+            ;;
+        *)
+            WALLPAPER=""
+            ;;
+    esac
+
+    if [[ -z "$WALLPAPER" ]]; then
+        if [[ ! -f "$DEFAULT_SOURCE" ]]; then
+            echo "[ERRO] Wallpaper padrão não encontrado: $DEFAULT_SOURCE"
+            exit 1
+        fi
+        if [[ ! -f "$DEFAULT_WALLPAPER" ]]; then
+            install -Dm644 "$DEFAULT_SOURCE" "$DEFAULT_WALLPAPER"
+        fi
+        WALLPAPER="$DEFAULT_WALLPAPER"
+    fi
+
+    if [[ ! -f "$SET_WALLPAPER" ]]; then
+        echo "[ERRO] set-wallpaper.sh não encontrado."
+        exit 1
+    fi
+
+    bash "$SET_WALLPAPER" "$WALLPAPER"
 
     BUILD_ROOT="$HOME_DIR/.local/src/dotfiles-extras"
     mkdir -p "$BUILD_ROOT" "$HOME_DIR/.local/bin"

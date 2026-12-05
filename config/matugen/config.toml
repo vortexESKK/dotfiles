@@ -2,31 +2,31 @@
 source_color_index = 0
 
 [templates.kitty]
-input_path = "/home/vortex/.config/matugen/templates/kitty.conf"
-output_path = "/home/vortex/.cache/wal/colors-kitty.conf"
+input_path = "~/.config/matugen/templates/kitty.conf"
+output_path = "~/.cache/wal/colors-kitty.conf"
 post_hook = "pkill -SIGUSR1 -x kitty || true"
 
 [templates.hyprland]
-input_path = "/home/vortex/.config/matugen/templates/hyprland.sh"
-output_path = "/home/vortex/.cache/matugen/hyprland-colors.sh"
-post_hook = "bash /home/vortex/.cache/matugen/hyprland-colors.sh"
+input_path = "~/.config/matugen/templates/hyprland.sh"
+output_path = "~/.cache/matugen/hyprland-colors.sh"
+post_hook = "bash ~/.cache/matugen/hyprland-colors.sh"
 
 [templates.waybar]
-input_path = "/home/vortex/.config/matugen/templates/waybar.css"
-output_path = "/home/vortex/.config/waybar/colors.css"
+input_path = "~/.config/matugen/templates/waybar.css"
+output_path = "~/.config/waybar/colors.css"
 post_hook = ""
 
 [templates.rofi]
-input_path = "/home/vortex/.config/matugen/templates/rofi.rasi"
-output_path = "/home/vortex/.config/rofi/rasi_files/shared-colors.rasi"
+input_path = "~/.config/matugen/templates/rofi.rasi"
+output_path = "~/.config/rofi/rasi_files/shared-colors.rasi"
 
 [templates.ohmyposh]
-input_path = "/home/vortex/.config/matugen/templates/ohmyposh.palette"
-output_path = "/home/vortex/.cache/matugen/ohmyposh.palette"
-post_hook = "python /home/vortex/.local/bin/update-omp-palette.py"
+input_path = "~/.config/matugen/templates/ohmyposh.palette"
+output_path = "~/.cache/matugen/ohmyposh.palette"
+post_hook = "python ~/.local/bin/update-omp-palette.py"
 
 
 [templates.fastfetch]
-input_path = "/home/vortex/.config/matugen/templates/fastfetch.jsonc"
-output_path = "/home/vortex/.cache/matugen/fastfetch.jsonc"
-post_hook = "python3 /home/vortex/.local/bin/saturate-fastfetch.py"
+input_path = "~/.config/matugen/templates/fastfetch.jsonc"
+output_path = "~/.cache/matugen/fastfetch.jsonc"
+post_hook = "python3 ~/.local/bin/saturate-fastfetch.py"

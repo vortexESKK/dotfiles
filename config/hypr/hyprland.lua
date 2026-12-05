@@ -127,7 +127,7 @@ hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "m
 -- Inicialização
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
-    hl.exec_cmd("bash /home/vortex/.cache/matugen/hyprland-colors.sh")
+    hl.exec_cmd("bash " .. os.getenv("HOME") .. "/.cache/matugen/hyprland-colors.sh")
 end)
 
 -- Atalhos solicitados
