@@ -273,3 +273,7 @@ _G.wallpaper_focus_timer = hl.timer(
 
 _G.wallpaper_focus_update()
 -- END NATIVE WALLPAPER FOCUS
+
+-- Restaurar o último wallpaper ao iniciar a sessão
+hl.exec_cmd("bash " .. os.getenv("HOME") .. "/.local/bin/restore-wallpaper.sh")
+
