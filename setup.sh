@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+
+# BEGIN FASTFETCH DYNAMIC PALETTE
+_FASTFETCH_SETUP_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -f "$_FASTFETCH_SETUP_ROOT/local/bin/saturate-fastfetch.py" ]]; then
+    install -Dm755 "$_FASTFETCH_SETUP_ROOT/local/bin/saturate-fastfetch.py" \
+        "$HOME/.local/bin/saturate-fastfetch.py"
+fi
+unset _FASTFETCH_SETUP_ROOT
+# END FASTFETCH DYNAMIC PALETTE
+
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -248,6 +258,8 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
 
     curl -fsSL https://ohmyposh.dev/install.sh -o "$OMP_INSTALLER"
     bash "$OMP_INSTALLER" -d "$HOME_DIR/.local/bin"
+    "$HOME_DIR/.local/bin/oh-my-posh" enable reload
+
     rm -f "$OMP_INSTALLER"
     trap - EXIT
 
