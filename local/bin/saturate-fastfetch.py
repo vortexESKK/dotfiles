@@ -68,23 +68,28 @@ palette.write_text(text)
 target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 # Atualiza o Kitty em execução
-kitty_pid = subprocess.run(
-    ["pgrep", "-xo", "kitty"],
+kitty_pids = subprocess.run(
+    ["pgrep", "-x", "kitty"],
     capture_output=True,
     text=True
-).stdout.strip()
+).stdout.splitlines()
 
-if kitty_pid:
+if not kitty_pids:
+    print("AVISO: nenhum Kitty encontrado.")
+
+for kitty_pid in kitty_pids:
     socket = f"unix:/tmp/kitty-{kitty_pid}"
     result = subprocess.run(
         ["kitten", "@", f"--to={socket}", "set-colors",
          "--all", "--configured", str(palette)],
-        check=False
+        capture_output=True,
+        text=True
     )
+
     if result.returncode:
-        print("ERRO: não foi possível atualizar a paleta do Kitty.")
-else:
-    print("AVISO: nenhum Kitty encontrado.")
+        print(f"ERRO ao atualizar Kitty PID {kitty_pid}: {result.stderr.strip()}")
+    else:
+        print(f"Kitty PID {kitty_pid}: paleta atualizada.")
 
 print("Paleta dinâmica aplicada ao Fastfetch:")
 for index, color in colors.items():
