@@ -190,6 +190,12 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     bash "$REPO/install-deps.sh" --apply --aur
 
     echo
+    echo "========== PAMIXER E DOLPHIN =========="
+    sudo pacman -S --needed pamixer dolphin xdg-utils
+    xdg-mime default org.kde.dolphin.desktop inode/directory
+    xdg-mime default org.kde.dolphin.desktop application/x-directory
+
+    echo
     echo "========== PREPARANDO WALLPAPER E MATUGEN =========="
 
     systemctl --user daemon-reload
