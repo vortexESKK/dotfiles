@@ -190,6 +190,10 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     bash "$REPO/install-deps.sh" --apply --aur
 
     echo
+    echo "========== KERNELS CACHYOS E GRUB =========="
+    bash "$REPO/install-cachyos.sh" --apply
+
+    echo
     echo "========== PAMIXER E DOLPHIN =========="
     sudo pacman -S --needed pamixer dolphin xdg-utils
     xdg-mime default org.kde.dolphin.desktop inode/directory
