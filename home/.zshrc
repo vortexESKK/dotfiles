@@ -10,6 +10,7 @@ __matugen_refresh() {
     local message
     IFS= read -r -u "$fd" message || return 0
     omp_repaint_prompt
+    zle reset-prompt
     zle -R
 }
 

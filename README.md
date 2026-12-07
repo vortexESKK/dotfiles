@@ -72,21 +72,50 @@ The repository contents are the source of truth. Inspect the actual files becaus
 
 ## Installation and restoration
 
-There is no universal installation script. Restore the configuration carefully:
+The repository includes a backup-aware restoration script for Arch Linux.
 
-1. Identify the Linux distribution, package manager, GPU and driver.
-2. Inspect this repository and determine which components are needed.
-3. Check which dependencies are already installed.
-4. Install only missing dependencies.
-5. Back up existing configuration files.
-6. Restore the required files from `config/` into `~/.config/`.
-7. Restore files from `home/` into the home directory, preserving hidden filenames.
-8. Copy scripts from `local/bin/` into `~/.local/bin/` and preserve executable permissions.
-9. Inspect scripts and systemd user services before running or enabling them.
-10. Start a new Hyprland session and test each component.
-11. Check logs and fix problems individually.
+### Restore the desktop
 
-Do not blindly overwrite existing files or enable every service. Some configurations depend on specific applications, paths, plugins or hardware.
+```bash
+./setup.sh --dry-run
+./setup.sh --apply
+```
+
+The default mode is a simulation. Applying the setup restores tracked
+configuration files, creates backups before replacing existing files,
+installs desktop dependencies and prepares the wallpaper environment.
+
+### CachyOS kernels and GRUB
+
+The setup also calls `install-cachyos.sh` in apply mode. This script:
+
+- Configures the official CachyOS repository when it is not already available.
+- Installs `linux-cachyos` and `linux-cachyos-lts`.
+- Installs the matching headers for both kernels.
+- Regenerates initramfs.
+- Sets the normal CachyOS kernel as the top-level GRUB entry.
+- Disables generated EFI BootNext menu entries while preserving
+  **UEFI Firmware Settings**.
+
+The CachyOS repository installer is displayed for inspection and requires
+explicit confirmation. GRUB configuration is backed up before modification.
+The script does not run `grub-install` and does not delete UEFI NVRAM entries.
+
+To preview only the kernel and GRUB stage:
+
+```bash
+./install-cachyos.sh --dry-run
+```
+
+To apply it separately:
+
+```bash
+./install-cachyos.sh --apply
+```
+
+This bootloader configuration requires an existing UEFI installation with
+GRUB and a mounted EFI System Partition. It intentionally aborts rather than
+guessing a disk, mount point or bootloader installation procedure.
 
 ## AI-assisted restoration instructions
 

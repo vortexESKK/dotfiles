@@ -228,3 +228,33 @@ unidades. Só procurar alternativa se o usuário quiser preservar a funcionalida
 Este inventário cobre os arquivos rastreados pelo Git nesta revisão.
 Dependências externas, arquivos não versionados, configurações geradas e
 programas instalados devem ser verificados separadamente.
+
+## 12. CachyOS kernels and GRUB
+
+On an Arch Linux x86_64 UEFI installation with GRUB, `setup.sh --apply`
+also invokes `install-cachyos.sh`.
+
+The kernel stage installs:
+
+- `linux-cachyos`
+- `linux-cachyos-headers`
+- `linux-cachyos-lts`
+- `linux-cachyos-lts-headers`
+
+It regenerates initramfs and configures these GRUB defaults:
+
+```ini
+GRUB_DEFAULT=0
+GRUB_SAVEDEFAULT=false
+GRUB_TOP_LEVEL="/boot/vmlinuz-linux-cachyos"
+GRUB_DISABLE_BOOTNEXT=true
+```
+
+The installer requires an existing GRUB installation and a mounted EFI
+System Partition. It does not run `grub-install`, guess a disk, or delete
+UEFI NVRAM boot entries. It backs up `/etc/default/grub` and the generated
+GRUB configuration before replacing them. The UEFI Firmware Settings entry
+is checked when its generator is available.
+
+The official CachyOS repository installer is shown for inspection and requires
+explicit confirmation before execution.

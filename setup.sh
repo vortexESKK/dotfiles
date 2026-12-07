@@ -18,7 +18,7 @@ Uso:
 
 Arquivos substituídos são preservados em backup.
 Links de ativação do systemd ficam em uma pasta separada.
-Nenhum serviço é ativado automaticamente.
+NetworkManager é ativado ao final; os demais serviços não são ativados.
 EOF
 }
 
@@ -308,6 +308,16 @@ ZSH
 
     echo
     echo "Extras instalados."
+
+    echo
+    echo "========== NETWORKMANAGER =========="
+
+    echo "[INFO] Desativando iwd..."
+    sudo systemctl disable --now iwd.service 2>/dev/null || true
+
+    echo "[INFO] Ativando NetworkManager..."
+    sudo systemctl enable --now NetworkManager.service
+
 fi
 
 echo
@@ -333,6 +343,10 @@ fi
 
 echo
 echo "Links de ativação do systemd preservados separadamente."
-echo "Nenhum serviço foi ativado."
+if [[ "$MODE" == "apply" ]]; then
+    echo "NetworkManager foi ativado ao final da instalação."
+else
+    echo "SIMULAÇÃO: nenhum serviço foi ativado."
+fi
 
 (( FAILED == 0 ))
