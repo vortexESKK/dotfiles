@@ -29,7 +29,9 @@ if [[ "$EUID" -eq 0 ]]; then
     exit 1
 fi
 
-OFFICIAL=(hyprland hyprlock quickshell waybar rofi kitty zsh fastfetch matugen awww brightnessctl playerctl grim slurp wl-clipboard libnotify jq python socat procps-ng findutils git curl unzip btop cava ttf-jetbrains-mono-nerd ttf-roboto pipewire pipewire-audio pipewire-pulse wireplumber polkit polkit-kde-agent dolphin firefox xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland imagemagick ffmpeg gettext networkmanager wpa_supplicant)
+OFFICIAL=(
+    hyprland hyprlock quickshell waybar rofi kitty zsh fastfetch matugen awww brightnessctl playerctl grim slurp wl-clipboard libnotify jq python socat procps-ng findutils git curl unzip btop cava ttf-jetbrains-mono-nerd ttf-roboto pipewire pipewire-audio pipewire-pulse wireplumber polkit polkit-kde-agent dolphin firefox xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-hyprland imagemagick ffmpeg gettext networkmanager wpa_supplicant
+)
 AUR_PACKAGES=(mpvpaper)
 
 AVAILABLE=()
