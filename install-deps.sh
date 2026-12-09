@@ -101,4 +101,9 @@ if ((${#FAILED[@]})); then
 fi
 
 echo
+if ((${#MISSING[@]} || ${#FAILED[@]})); then
+    echo "[ERRO] Dependências incompletas; interrompendo o setup."
+    exit 1
+fi
+
 echo "Instalador finalizado."

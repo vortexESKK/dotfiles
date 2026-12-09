@@ -18,7 +18,7 @@ Uso:
 
 Arquivos substituídos são preservados em backup.
 Links de ativação do systemd ficam em uma pasta separada.
-NetworkManager é ativado ao final; os demais serviços não são ativados.
+NetworkManager é ativado após a instalação dos kernels; iwd é desativado após a validação do Wi-Fi.
 EOF
 }
 
@@ -187,19 +187,91 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
         exit 1
     fi
 
-    bash "$REPO/install-deps.sh" --apply
+    if ! bash "$REPO/install-deps.sh" --apply; then
+        echo "[ERRO] Falha na instalação das dependências."
+        exit 1
+    fi
 
     echo
     echo "========== KERNELS CACHYOS E GRUB =========="
-    bash "$REPO/install-cachyos.sh" --apply
+    if ! bash "$REPO/install-cachyos.sh" --apply; then
+        echo "[ERRO] Falha na instalação dos kernels CachyOS."
+        exit 1
+    fi
+
+    echo
+    echo "========== GRUB =========="
+    echo "[INFO] Configurando o submenu de kernels..."
+
+    if ! command -v grub-mkconfig >/dev/null 2>&1 || [[ ! -f /etc/default/grub ]]; then
+        echo "[ERRO] GRUB ou /etc/default/grub não encontrado."
+        exit 1
+    fi
+
+    if [[ ! -e /etc/default/grub.dotfiles-backup ]]; then
+        sudo cp -a /etc/default/grub /etc/default/grub.dotfiles-backup
+    fi
+
+    sudo sed -i -E '/^[[:space:]]*#?[[:space:]]*GRUB_DISABLE_SUBMENU=/d' /etc/default/grub
+    printf '%s\n' 'GRUB_DISABLE_SUBMENU=false' | sudo tee -a /etc/default/grub >/dev/null
+    sudo grub-mkconfig -o /boot/grub/grub.cfg
+
+    if ! sudo grep -Fq "submenu 'Advanced options for Arch Linux'" /boot/grub/grub.cfg; then
+        echo "[ERRO] O submenu Advanced options for Arch Linux não foi gerado."
+        exit 1
+    fi
+
+    echo "[OK] GRUB atualizado com o submenu de kernels."
+
+    echo
+    echo "========== NETWORKMANAGER =========="
+    echo "[INFO] Ativando NetworkManager..."
+    sudo systemctl enable --now NetworkManager.service
+
+    if ! systemctl is-active --quiet NetworkManager.service; then
+        echo "[ERRO] NetworkManager não iniciou. iwd foi mantido."
+        exit 1
+    fi
+
+    sudo nmcli radio wifi on
+
+    IWD_WAS_ACTIVE=0
+    if systemctl is-active --quiet iwd.service; then
+        IWD_WAS_ACTIVE=1
+        if ! sudo systemctl stop iwd.service; then
+            echo "[ERRO] Não foi possível parar iwd."
+            exit 1
+        fi
+    fi
+
+    if ! nmcli -t -f TYPE,STATE device | awk -F: '$1 == "wifi" && $2 != "unmanaged" { found=1 } END { exit !found }'; then
+        echo "[ERRO] NetworkManager não reconheceu uma interface Wi-Fi."
+        if (( IWD_WAS_ACTIVE )); then
+            sudo systemctl start iwd.service || true
+        fi
+        exit 1
+    fi
+
+    if ! sudo systemctl disable iwd.service; then
+        echo "[ERRO] Não foi possível desativar iwd."
+        exit 1
+    fi
+
+    echo "[OK] NetworkManager ativo e Wi-Fi reconhecido."
+    echo "[OK] iwd desativado."
 
     echo
     echo "========== INSTALANDO AWWW =========="
-    if pacman -Si awww >/dev/null 2>&1; then
-        sudo pacman -S --needed awww || echo "[AVISO] Falha ao instalar awww."
-    else
-        echo "[AVISO] Pacote awww não encontrado."
+    if ! pacman -Si awww >/dev/null 2>&1; then
+        echo "[ERRO] Pacote awww não encontrado nos repositórios oficiais."
+        exit 1
     fi
+
+    if ! sudo pacman -S --needed awww; then
+        echo "[ERRO] Falha ao instalar awww."
+        exit 1
+    fi
+
 
     echo
     echo "========== PAMIXER E DOLPHIN =========="
@@ -211,6 +283,15 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     echo "========== PREPARANDO WALLPAPER E MATUGEN =========="
 
     systemctl --user daemon-reload
+
+    echo "[INFO] Ativando serviços de wallpaper no login..."
+    if ! systemctl --user enable awww.service wallpaper-cache.service restore-wallpaper.service; then
+        echo "[ERRO] Não foi possível ativar os serviços de wallpaper."
+        exit 1
+    fi
+    systemctl --user daemon-reload
+    echo "[OK] Restauração automática de wallpaper ativada."
+
 
     WALLPAPER_DIR="$HOME_DIR/Pictures/wallpapers"
     CURRENT="$HOME_DIR/.cache/quickshell/hyprquickpaper/.current"
@@ -360,39 +441,6 @@ ZSH
     echo
     echo "Extras instalados."
 
-    echo
-    echo "========== NETWORKMANAGER =========="
-
-    echo "[INFO] Ativando NetworkManager..."
-    sudo systemctl enable --now NetworkManager.service
-
-    if ! systemctl is-active --quiet NetworkManager.service; then
-        echo "[ERRO] NetworkManager não iniciou. iwd foi mantido."
-        exit 1
-    fi
-
-    sudo nmcli radio wifi on
-
-    IWD_WAS_ACTIVE=0
-    if systemctl is-active --quiet iwd.service; then
-        IWD_WAS_ACTIVE=1
-        sudo systemctl stop iwd.service || {
-            echo "[ERRO] Não foi possível parar iwd."
-            exit 1
-        }
-    fi
-
-    if ! nmcli -t -f TYPE,STATE device | awk -F: '$1 == "wifi" && $2 != "unmanaged" { found=1 } END { exit !found }'; then
-        echo "[ERRO] NetworkManager não reconheceu uma interface Wi-Fi."
-        if (( IWD_WAS_ACTIVE )); then
-            sudo systemctl start iwd.service || true
-        fi
-        exit 1
-    fi
-
-    sudo systemctl disable iwd.service
-    echo "[OK] NetworkManager ativo e Wi-Fi reconhecido."
-    echo "[OK] iwd desativado."
 
 fi
 
@@ -420,7 +468,7 @@ fi
 echo
 echo "Links de ativação do systemd preservados separadamente."
 if [[ "$MODE" == "apply" ]]; then
-    echo "NetworkManager foi ativado ao final da instalação."
+    echo "NetworkManager foi ativado após a instalação dos kernels."
 else
     echo "SIMULAÇÃO: nenhum serviço foi ativado."
 fi

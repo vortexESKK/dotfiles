@@ -1,7 +1,7 @@
 [Unit]
 Description=Restore Last Selected Wallpaper
-Requires=awww.service wallpaper-cache.service
-After=awww.service wallpaper-cache.service
+Requires=awww.service
+After=awww.service
 
 [Service]
 Type=oneshot

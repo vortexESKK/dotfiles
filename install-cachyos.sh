@@ -40,18 +40,8 @@ done
 echo "========== CACHYOS KERNEL SETUP =========="
 echo "Modo: $MODE"
 echo "Arquitetura: $(uname -m)"
-echo "Configuração do GRUB: não será modificada por este script"
-echo "Pacotes:"
-printf '  - %s\n' "${PACKAGES[@]}"
-echo
-echo "Configuração GRUB planejada:"
-echo '  GRUB_DEFAULT=0'
-echo '  GRUB_SAVEDEFAULT=false'
-echo '  GRUB_TOP_LEVEL="/boot/vmlinuz-linux-cachyos"'
-echo '  GRUB_DISABLE_BOOTNEXT=true'
-echo
-echo "Não será executado grub-install."
-echo "Não serão apagadas entradas da NVRAM UEFI."
+echo "O GRUB será configurado pelo setup.sh após a instalação dos kernels."
+echo "Este script não altera o GRUB nem entradas da NVRAM UEFI."
 echo
 
 if [[ "$MODE" == dry-run ]]; then
@@ -122,13 +112,7 @@ echo "========== RESULTADO =========="
 echo "[OK] Kernels CachyOS normal e LTS instalados."
 echo "[OK] Headers dos dois kernels instalados."
 echo "[OK] Initramfs regenerado."
-echo "[OK] GRUB atualizado."
-echo "[OK] CachyOS normal definido como entrada principal."
-echo "[OK] BootNext desativado no menu GRUB."
-echo "[OK] Nenhuma entrada NVRAM foi apagada."
+echo "[INFO] GRUB não foi modificado."
+echo "[INFO] Nenhuma entrada NVRAM foi alterada."
 echo
-echo "Backups:"
-echo "  $GRUB_BACKUP"
-[[ ! -f "$CFG_BACKUP" ]] || echo "  $CFG_BACKUP"
-echo
-echo "Reinicie e confira o menu antes de remover qualquer kernel antigo."
+echo "Reinicie e confira o menu de inicialização."

@@ -72,8 +72,8 @@ hl.config({
     },
 
     misc = {
-        force_default_wallpaper = -1,
-        disable_hyprland_logo = false,
+        force_default_wallpaper = 0,
+        disable_hyprland_logo = true,
     },
 })
 
@@ -273,7 +273,3 @@ _G.wallpaper_focus_timer = hl.timer(
 
 _G.wallpaper_focus_update()
 -- END NATIVE WALLPAPER FOCUS
-
--- Restaurar o último wallpaper ao iniciar a sessão
-hl.exec_cmd("bash " .. os.getenv("HOME") .. "/.local/bin/restore-wallpaper.sh")
-

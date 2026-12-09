@@ -8,19 +8,16 @@ SET="$Q/set-wallpaper.sh"
 LOG="$HOME/.cache/wallpaper-restore.log"
 
 mkdir -p "$CACHE" "$(dirname "$LOG")"
-
 exec >> "$LOG" 2>&1
 
 echo "===== Restauração: $(date) ====="
-sleep 4
 
 if [[ ! -s "$CURRENT" ]]; then
     echo "Arquivo .current inexistente ou vazio."
-    exit 1
+    exit 0
 fi
 
-WALLPAPER="$(cat "$CURRENT")"
-WALLPAPER="${WALLPAPER%$'\n'}"
+IFS= read -r WALLPAPER < "$CURRENT" || true
 
 if [[ ! -f "$WALLPAPER" ]]; then
     echo "Wallpaper salvo não encontrado: $WALLPAPER"
@@ -29,12 +26,17 @@ fi
 
 case "${WALLPAPER##*.}" in
     jpg|jpeg|png|webp|bmp|JPG|JPEG|PNG|WEBP|BMP)
-        if ! pgrep -x awww-daemon >/dev/null; then
-            awww-daemon &
-            for i in {1..30}; do
-                awww query >/dev/null 2>&1 && break
-                sleep 0.3
-            done
+        READY=0
+        for i in {1..50}; do
+            if awww query >/dev/null 2>&1; then
+                READY=1
+                break
+            fi
+            sleep 0.1
+        done
+        if (( ! READY )); then
+            echo "awww.service não ficou pronto; restauração cancelada."
+            exit 1
         fi
         ;;
 esac
