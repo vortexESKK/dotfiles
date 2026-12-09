@@ -17,3 +17,11 @@
 *.backup-*
 *~
 .DS_Store
+
+# Dados privados e arquivos de estado
+/config/gh/
+/config/mozilla/
+/config/pulse/
+/config/session/
+/config/dconf/user
+/local/bin/oh-my-posh

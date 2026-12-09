@@ -1,6 +1,6 @@
 * {
-    background: #111318;
-    background-alt: #43474e;
-    foreground: #e1e2e9;
-    selected: #a5c8fe;
+    background: #131318;
+    background-alt: #46464f;
+    foreground: #e4e1e9;
+    selected: #bcc2ff;
 }

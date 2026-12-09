@@ -1,12 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
   "palette": {
-    "black": "#442253",
-    "white": "#e9e0e7",
-    "yellow": "#e4b7f3",
-    "orange": "#d4c0d7",
-    "green": "#f5b7b5",
-    "blue": "#5c396c"
+    "black": "#252b61",
+    "white": "#e4e1e9",
+    "yellow": "#bcc2ff",
+    "orange": "#c4c5dd",
+    "green": "#e7b9d6",
+    "blue": "#3b4279"
   },
   "secondary_prompt": {
     "template": "<p:yellow,transparent></><,p:yellow> > </><p:yellow,transparent></> ",
