@@ -432,20 +432,6 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
         echo "[AVISO] Fastfetch não encontrado."
     fi
 
-    echo
-    echo "========== POKÉMON NO ZSH =========="
-
-    ZSHRC="$HOME_DIR/.zshrc"
-    if [[ -f "$ZSHRC" ]] &&
-       ! grep -Fq 'pokemon-colorscripts -r' "$ZSHRC"; then
-        cat >> "$ZSHRC" <<'ZSH'
-
-# Pokémon Colorscripts
-if command -v pokemon-colorscripts >/dev/null 2>&1; then
-    pokemon-colorscripts -r
-fi
-ZSH
-    fi
 
     echo
     echo "Extras instalados."
