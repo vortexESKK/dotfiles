@@ -312,6 +312,29 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     fi
 
     echo
+    echo "========== APLICANDO PALETAS DINÂMICAS =========="
+
+    OMP_PALETTE="$HOME_DIR/.local/bin/update-omp-palette.py"
+
+    if [[ ! -f "$OMP_PALETTE" ]]; then
+        echo "[ERRO] Script de atualização do Oh My Posh não encontrado."
+        exit 1
+    fi
+
+    echo "[INFO] Atualizando paleta do Oh My Posh..."
+    python3 "$OMP_PALETTE"
+
+    echo "[INFO] Recarregando cores do Kitty..."
+    pkill -SIGUSR1 -x kitty || true
+
+    echo "[INFO] Testando Fastfetch com a paleta atual..."
+    if command -v fastfetch >/dev/null 2>&1; then
+        fastfetch
+    else
+        echo "[AVISO] Fastfetch não encontrado."
+    fi
+
+    echo
     echo "========== POKÉMON NO ZSH =========="
 
     ZSHRC="$HOME_DIR/.zshrc"
