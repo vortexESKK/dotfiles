@@ -38,7 +38,7 @@ OFFICIAL=(
     ttf-jetbrains-mono-nerd ttf-roboto pipewire pipewire-audio
     pipewire-pulse wireplumber polkit polkit-kde-agent dolphin firefox
     xdg-desktop-portal xdg-desktop-portal-gtk
-    xdg-desktop-portal-hyprland imagemagick ffmpeg gettext
+    xdg-desktop-portal-hyprland imagemagick ffmpeg gettext pamixer
 )
 
 MISSING=()
