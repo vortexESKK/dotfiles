@@ -38,7 +38,7 @@ OFFICIAL=(
     ttf-jetbrains-mono-nerd ttf-roboto pipewire pipewire-audio
     pipewire-pulse wireplumber polkit polkit-kde-agent dolphin firefox
     xdg-desktop-portal xdg-desktop-portal-gtk
-    xdg-desktop-portal-hyprland imagemagick ffmpeg gettext pamixer
+    xdg-desktop-portal-hyprland imagemagick ffmpeg gettext gcc make
 )
 
 MISSING=()
@@ -58,11 +58,7 @@ if (( ! APPLY )); then
 fi
 
 echo
-echo "========== ATUALIZANDO SISTEMA E INSTALANDO REDE =========="
-if ! sudo pacman -Syu --needed networkmanager wpa_supplicant; then
-    echo "[ERRO] Falha ao atualizar o sistema ou instalar os pacotes de rede."
-    exit 1
-fi
+echo "========== PREPARANDO INSTALAÇÃO =========="
 
 echo
 echo "========== INSTALANDO DEPENDÊNCIAS OFICIAIS =========="
@@ -71,19 +67,20 @@ for package in "${OFFICIAL[@]}"; do
     if ! pacman -Si "$package" >/dev/null 2>&1; then
         echo "[NÃO ENCONTRADO] $package"
         MISSING+=("$package")
-        continue
-    fi
-
-    echo
-    echo "===== $package ====="
-    if sudo pacman -S --needed "$package"; then
-        INSTALLED+=("$package")
-        echo "[OK] $package"
-    else
-        echo "[FALHA] $package — continuando."
-        FAILED+=("$package")
     fi
 done
+
+if ((${#MISSING[@]} == 0)); then
+    echo
+    echo "========== INSTALANDO PACOTES EM UMA TRANSAÇÃO =========="
+    if sudo pacman -Syu --needed "${OFFICIAL[@]}"; then
+        INSTALLED=("${OFFICIAL[@]}")
+        echo "[OK] Dependências instaladas."
+    else
+        echo "[FALHA] A transação de instalação falhou."
+        FAILED=("${OFFICIAL[@]}")
+    fi
+fi
 
 echo
 echo "========== RESUMO =========="
@@ -105,5 +102,23 @@ if ((${#MISSING[@]} || ${#FAILED[@]})); then
     echo "[ERRO] Dependências incompletas; interrompendo o setup."
     exit 1
 fi
+
+echo
+echo "========== OH MY POSH =========="
+mkdir -p "$HOME/.local/bin"
+OMP_INSTALLER="$(mktemp)"
+if ! curl -fsSL https://ohmyposh.dev/install.sh -o "$OMP_INSTALLER"; then
+    rm -f "$OMP_INSTALLER"
+    echo "[ERRO] Falha ao baixar Oh My Posh."
+    exit 1
+fi
+if ! bash "$OMP_INSTALLER" -d "$HOME/.local/bin" ||
+   [[ ! -x "$HOME/.local/bin/oh-my-posh" ]]; then
+    rm -f "$OMP_INSTALLER"
+    echo "[ERRO] Falha ao instalar Oh My Posh."
+    exit 1
+fi
+rm -f "$OMP_INSTALLER"
+echo "[OK] Oh My Posh instalado."
 
 echo "Instalador finalizado."

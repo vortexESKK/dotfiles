@@ -129,20 +129,6 @@
           "background": "transparent",
           "type": "python",
           "style": "plain"
-        },
-        {
-          "template": "in <p:blue><b>{{ .Name }}</b></> ",
-          "foreground": "p:white",
-          "background": "transparent",
-          "type": "shell",
-          "style": "plain"
-        },
-        {
-          "template": "at <p:blue><b>{{ .CurrentDate | date \"15:04:05\" }}</b></>",
-          "foreground": "p:white",
-          "background": "transparent",
-          "type": "time",
-          "style": "plain"
         }
       ]
     }

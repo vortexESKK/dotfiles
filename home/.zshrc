@@ -1,5 +1,8 @@
-oh-my-posh enable reload
-eval "$(oh-my-posh init zsh --config "$HOME/.config/oh-my-posh/theme.omp.json")"
+export PATH="$HOME/.local/bin:$PATH"
+if (( $+commands[oh-my-posh] )) && [[ -f "$HOME/.config/oh-my-posh/theme.omp.json" ]]; then
+    oh-my-posh enable reload
+    eval "$(oh-my-posh init zsh --config "$HOME/.config/oh-my-posh/theme.omp.json")"
+fi
 
 # Canal exclusivo desta sessão
 MATUGEN_FIFO="$HOME/.cache/matugen/omp-refresh-$$"
@@ -10,7 +13,7 @@ __matugen_refresh() {
     local fd="$1"
     local message
     IFS= read -r -u "$fd" message || return 0
-    omp_repaint_prompt
+    (( $+functions[omp_repaint_prompt] )) && omp_repaint_prompt
     zle reset-prompt
     zle -R
 }

@@ -18,7 +18,7 @@ Uso:
 
 Arquivos substituídos são preservados em backup.
 Links de ativação do systemd ficam em uma pasta separada.
-NetworkManager é ativado após a instalação dos kernels; iwd é desativado após a validação do Wi-Fi.
+NetworkManager e wpa_supplicant são instalados e ativados somente no fim; iwd é desativado após a validação do Wi-Fi.
 EOF
 }
 
@@ -36,7 +36,7 @@ if [[ ! -f "$SCRIPT_DIR/install-deps.sh" || ! -d "$SCRIPT_DIR/config" ]]; then
     TMP_DIR="$(mktemp -d)"
     ARCHIVE="$TMP_DIR/dotfiles.tar.gz"
 
-    if ! curl -fL "https://github.com/vortexESKK/dotfiles/archive/refs/tags/v1.0.6.tar.gz" -o "$ARCHIVE"; then
+    if ! curl -fL "https://github.com/vortexESKK/dotfiles/archive/refs/tags/v1.0.7.tar.gz" -o "$ARCHIVE"; then
         rm -rf "$TMP_DIR"
         echo "[ERRO] Não foi possível baixar o repositório."
         exit 1
@@ -251,49 +251,13 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     printf '%s\n' 'GRUB_DISABLE_SUBMENU=false' | sudo tee -a /etc/default/grub >/dev/null
     sudo grub-mkconfig -o /boot/grub/grub.cfg
 
-    if ! sudo grep -Fq "submenu 'Advanced options for Arch Linux'" /boot/grub/grub.cfg; then
+    if ! sudo grep -Eq "^[[:space:]]*submenu .*Advanced options" /boot/grub/grub.cfg; then
         echo "[ERRO] O submenu Advanced options for Arch Linux não foi gerado."
         exit 1
     fi
 
     echo "[OK] GRUB atualizado com o submenu de kernels."
 
-    echo
-    echo "========== NETWORKMANAGER =========="
-    echo "[INFO] Ativando NetworkManager..."
-    sudo systemctl enable --now NetworkManager.service
-
-    if ! systemctl is-active --quiet NetworkManager.service; then
-        echo "[ERRO] NetworkManager não iniciou. iwd foi mantido."
-        exit 1
-    fi
-
-    sudo nmcli radio wifi on
-
-    IWD_WAS_ACTIVE=0
-    if systemctl is-active --quiet iwd.service; then
-        IWD_WAS_ACTIVE=1
-        if ! sudo systemctl stop iwd.service; then
-            echo "[ERRO] Não foi possível parar iwd."
-            exit 1
-        fi
-    fi
-
-    if ! nmcli -t -f TYPE,STATE device | awk -F: '$1 == "wifi" && $2 != "unmanaged" { found=1 } END { exit !found }'; then
-        echo "[ERRO] NetworkManager não reconheceu uma interface Wi-Fi."
-        if (( IWD_WAS_ACTIVE )); then
-            sudo systemctl start iwd.service || true
-        fi
-        exit 1
-    fi
-
-    if ! sudo systemctl disable iwd.service; then
-        echo "[ERRO] Não foi possível desativar iwd."
-        exit 1
-    fi
-
-    echo "[OK] NetworkManager ativo e Wi-Fi reconhecido."
-    echo "[OK] iwd desativado."
 
     echo
     echo "========== INSTALANDO AWWW =========="
@@ -315,6 +279,25 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     xdg-mime default org.kde.dolphin.desktop application/x-directory
 
     echo
+    echo
+    echo "========== PASTAS PESSOAIS =========="
+    mkdir -p "$HOME_DIR/Pictures" "$HOME_DIR/Videos" "$HOME_DIR/Documents" "$HOME_DIR/Pictures/wallpapers"
+    echo "[OK] Pictures, Videos, Documents e Pictures/wallpapers criadas."
+
+    echo
+    echo "========== MPPVPAPER =========="
+    if ! pacman -Si mpvpaper >/dev/null 2>&1; then
+        echo "[ERRO] mpvpaper não encontrado nos repositórios configurados."
+        exit 1
+    fi
+    if ! sudo pacman -S --needed mpvpaper; then
+        echo "[ERRO] Falha ao instalar mpvpaper."
+        exit 1
+    fi
+    echo "[OK] mpvpaper instalado."
+
+    echo
+
     echo "========== PREPARANDO WALLPAPER E MATUGEN =========="
 
     systemctl --user daemon-reload
@@ -398,13 +381,8 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     )
 
     echo
-    echo "========== OH MY POSH =========="
+    echo "========== CONFIGURANDO OH MY POSH =========="
 
-    OMP_INSTALLER="$(mktemp)"
-    trap 'rm -f "$OMP_INSTALLER"' EXIT
-
-    curl -fsSL https://ohmyposh.dev/install.sh -o "$OMP_INSTALLER"
-    bash "$OMP_INSTALLER" -d "$HOME_DIR/.local/bin"
     "$HOME_DIR/.local/bin/oh-my-posh" enable reload
     ZSHRC="$HOME_DIR/.zshrc"
     if [[ -f "$ZSHRC" ]] &&
@@ -425,10 +403,6 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
         fi
         rm -f "$TMP_ZSHRC"
     fi
-
-
-    rm -f "$OMP_INSTALLER"
-    trap - EXIT
 
     if [[ ! -f "$HOME_DIR/.config/oh-my-posh/theme.omp.json" ]]; then
         echo "[ERRO] Tema Oh My Posh não encontrado após restauração."
@@ -476,10 +450,37 @@ ZSH
     echo
     echo "Extras instalados."
 
+    echo
+    echo "========== NETWORKMANAGER: ETAPA FINAL =========="
+
+    echo "[INFO] Instalando NetworkManager e wpa_supplicant..."
+    if ! sudo pacman -S --needed networkmanager wpa_supplicant; then
+        echo "[ERRO] Falha ao instalar NetworkManager e wpa_supplicant."
+        exit 1
+    fi
+
+    echo "[INFO] Desativando iwd..."
+    if systemctl cat iwd.service >/dev/null 2>&1; then
+        if ! sudo systemctl disable --now iwd.service; then
+            echo "[ERRO] Não foi possível desativar iwd."
+            exit 1
+        fi
+    fi
+
+    echo "[INFO] Ativando NetworkManager..."
+    if ! sudo systemctl enable --now NetworkManager.service; then
+        echo "[ERRO] Falha ao ativar NetworkManager."
+        exit 1
+    fi
+
+    echo "[OK] NetworkManager instalado, habilitado e iniciado."
+    echo "[INFO] Configure sua conexão Wi-Fi pelo nmtui."
 
 fi
 
 echo
+
+
 echo "========== RESUMO =========="
 echo "Arquivos encontrados: ${#FILES[@]}"
 echo "Planejados: $PLANNED"
@@ -503,7 +504,7 @@ fi
 echo
 echo "Links de ativação do systemd preservados separadamente."
 if [[ "$MODE" == "apply" ]]; then
-    echo "NetworkManager foi ativado após a instalação dos kernels."
+    echo "NetworkManager foi instalado, habilitado e iniciado na etapa final."
 else
     echo "SIMULAÇÃO: nenhum serviço foi ativado."
 fi
