@@ -31,6 +31,41 @@ for arg in "$@"; do
     esac
 done
 
+if [[ ! -f "$SCRIPT_DIR/install-deps.sh" || ! -d "$SCRIPT_DIR/config" ]]; then
+    echo "[INFO] Baixando o repositório completo..."
+    TMP_DIR="$(mktemp -d)"
+    ARCHIVE="$TMP_DIR/dotfiles.tar.gz"
+
+    if ! curl -fL "https://github.com/vortexESKK/dotfiles/archive/refs/tags/v1.0.5.tar.gz" -o "$ARCHIVE"; then
+        rm -rf "$TMP_DIR"
+        echo "[ERRO] Não foi possível baixar o repositório."
+        exit 1
+    fi
+
+    if ! tar -xzf "$ARCHIVE" -C "$TMP_DIR"; then
+        rm -rf "$TMP_DIR"
+        echo "[ERRO] Não foi possível extrair o repositório."
+        exit 1
+    fi
+
+    SOURCE_DIR="$(find "$TMP_DIR" -mindepth 1 -maxdepth 1 -type d -name 'dotfiles-*' -print -quit)"
+
+    if [[ -z "$SOURCE_DIR" || ! -f "$SOURCE_DIR/setup.sh" || ! -f "$SOURCE_DIR/install-deps.sh" ]]; then
+        rm -rf "$TMP_DIR"
+        echo "[ERRO] Arquivos do repositório não encontrados."
+        exit 1
+    fi
+
+    if bash "$SOURCE_DIR/setup.sh" "$@"; then
+        STATUS=0
+    else
+        STATUS=$?
+    fi
+
+    rm -rf "$TMP_DIR"
+    exit "$STATUS"
+fi
+
 if [[ "$EUID" -eq 0 ]]; then
     echo "[ERRO] Execute como usuário normal, sem sudo."
     exit 1
