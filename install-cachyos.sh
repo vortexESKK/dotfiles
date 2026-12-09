@@ -32,35 +32,15 @@ fail() {
 [[ "$EUID" -ne 0 ]] || fail "Execute como usuário normal, sem sudo."
 [[ -f /etc/arch-release ]] || fail "Este script requer Arch Linux ou derivado."
 [[ "$(uname -m)" == x86_64 ]] || fail "Somente sistemas x86_64 são suportados."
-[[ -d /sys/firmware/efi ]] || fail "Inicialização UEFI não detectada."
 
-for cmd in pacman sudo curl tar findmnt grub-mkconfig mkinitcpio; do
+for cmd in pacman sudo curl tar find mkinitcpio; do
     command -v "$cmd" >/dev/null || fail "Comando ausente: $cmd"
 done
-
-[[ -f /etc/default/grub ]] || fail "/etc/default/grub não encontrado."
-[[ -x /etc/grub.d/10_linux ]] || fail "Gerador GRUB 10_linux ausente."
-[[ -x /etc/grub.d/31_efi_bootnext ]] || fail "Gerador 31_efi_bootnext ausente."
-sudo test -d /boot/grub || fail "/boot/grub não existe ou não pode ser acessado."
-grep -q 'GRUB_TOP_LEVEL' /etc/grub.d/10_linux ||
-    fail "Este GRUB não oferece suporte a GRUB_TOP_LEVEL."
-grep -q 'GRUB_DISABLE_BOOTNEXT' /etc/grub.d/31_efi_bootnext ||
-    fail "Este GRUB não oferece suporte a GRUB_DISABLE_BOOTNEXT."
-
-ESP=""
-for mountpoint in /boot /efi /boot/efi; do
-    fstype="$(findmnt -rn -o FSTYPE --mountpoint "$mountpoint" 2>/dev/null || true)"
-    if [[ "$fstype" == vfat ]]; then
-        ESP="$mountpoint"
-        break
-    fi
-done
-[[ -n "$ESP" ]] || fail "Nenhuma partição EFI FAT montada em /boot, /efi ou /boot/efi."
 
 echo "========== CACHYOS KERNEL SETUP =========="
 echo "Modo: $MODE"
 echo "Arquitetura: $(uname -m)"
-echo "Partição EFI: $ESP"
+echo "Configuração do GRUB: não será modificada por este script"
 echo "Pacotes:"
 printf '  - %s\n' "${PACKAGES[@]}"
 echo
@@ -134,67 +114,10 @@ echo "========== GERANDO INITRAMFS =========="
 sudo mkinitcpio -P
 
 echo
-echo "========== BACKUP DO GRUB =========="
-STAMP="$(date +%Y%m%d-%H%M%S)"
-GRUB_BACKUP="/etc/default/grub.dotfiles-backup-$STAMP"
-CFG_BACKUP="/boot/grub/grub.cfg.dotfiles-backup-$STAMP"
-
-sudo cp -a /etc/default/grub "$GRUB_BACKUP"
-if [[ -f /boot/grub/grub.cfg ]]; then
-    sudo cp -a /boot/grub/grub.cfg "$CFG_BACKUP"
-fi
-
-echo "Configuração anterior: $GRUB_BACKUP"
-[[ ! -f "$CFG_BACKUP" ]] || echo "Menu anterior: $CFG_BACKUP"
-
 echo
-echo "========== CONFIGURANDO GRUB =========="
-if ! sudo python3 - <<'PY'
-from pathlib import Path
-import re
+echo "[INFO] Kernels instalados. Configuração do GRUB não foi alterada."
+echo "[INFO] Configure o menu de inicialização separadamente."
 
-path = Path("/etc/default/grub")
-keys = {
-    "GRUB_DEFAULT": "GRUB_DEFAULT=0",
-    "GRUB_SAVEDEFAULT": "GRUB_SAVEDEFAULT=false",
-    "GRUB_TOP_LEVEL": 'GRUB_TOP_LEVEL="/boot/vmlinuz-linux-cachyos"',
-    "GRUB_DISABLE_BOOTNEXT": "GRUB_DISABLE_BOOTNEXT=true",
-}
-
-lines = path.read_text().splitlines()
-pattern = re.compile(r"^\s*#?\s*(" + "|".join(keys) + r")\s*=")
-lines = [line for line in lines if not pattern.match(line)]
-lines.extend(keys.values())
-path.write_text("\n".join(lines) + "\n")
-PY
-then
-    sudo cp -a "$GRUB_BACKUP" /etc/default/grub
-    fail "Não foi possível atualizar /etc/default/grub. Backup restaurado."
-fi
-
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
-
-if ! sudo grub-mkconfig -o "$WORK/grub.cfg"; then
-    sudo cp -a "$GRUB_BACKUP" /etc/default/grub
-    fail "grub-mkconfig falhou. Configuração anterior restaurada."
-fi
-
-if ! grep -q 'vmlinuz-linux-cachyos' "$WORK/grub.cfg" ||
-   ! grep -q 'Arch Linux' "$WORK/grub.cfg"; then
-    sudo cp -a "$GRUB_BACKUP" /etc/default/grub
-    fail "Menu gerado não contém a entrada esperada. Configuração anterior restaurada."
-fi
-
-if [[ -x /etc/grub.d/30_uefi-firmware ]] &&
-   ! grep -q 'UEFI Firmware Settings' "$WORK/grub.cfg"; then
-    sudo cp -a "$GRUB_BACKUP" /etc/default/grub
-    fail "A entrada UEFI Firmware Settings não foi preservada. Configuração anterior restaurada."
-fi
-
-sudo install -o root -g root -m 600 "$WORK/grub.cfg" /boot/grub/grub.cfg
-
-echo
 echo "========== RESULTADO =========="
 echo "[OK] Kernels CachyOS normal e LTS instalados."
 echo "[OK] Headers dos dois kernels instalados."

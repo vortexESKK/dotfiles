@@ -187,11 +187,19 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
         exit 1
     fi
 
-    bash "$REPO/install-deps.sh" --apply --aur
+    bash "$REPO/install-deps.sh" --apply
 
     echo
     echo "========== KERNELS CACHYOS E GRUB =========="
     bash "$REPO/install-cachyos.sh" --apply
+
+    echo
+    echo "========== INSTALANDO AWWW =========="
+    if pacman -Si awww >/dev/null 2>&1; then
+        sudo pacman -S --needed awww || echo "[AVISO] Falha ao instalar awww."
+    else
+        echo "[AVISO] Pacote awww não encontrado."
+    fi
 
     echo
     echo "========== PAMIXER E DOLPHIN =========="
@@ -355,11 +363,36 @@ ZSH
     echo
     echo "========== NETWORKMANAGER =========="
 
-    echo "[INFO] Desativando iwd..."
-    sudo systemctl disable --now iwd.service 2>/dev/null || true
-
     echo "[INFO] Ativando NetworkManager..."
     sudo systemctl enable --now NetworkManager.service
+
+    if ! systemctl is-active --quiet NetworkManager.service; then
+        echo "[ERRO] NetworkManager não iniciou. iwd foi mantido."
+        exit 1
+    fi
+
+    sudo nmcli radio wifi on
+
+    IWD_WAS_ACTIVE=0
+    if systemctl is-active --quiet iwd.service; then
+        IWD_WAS_ACTIVE=1
+        sudo systemctl stop iwd.service || {
+            echo "[ERRO] Não foi possível parar iwd."
+            exit 1
+        }
+    fi
+
+    if ! nmcli -t -f TYPE,STATE device | awk -F: '$1 == "wifi" && $2 != "unmanaged" { found=1 } END { exit !found }'; then
+        echo "[ERRO] NetworkManager não reconheceu uma interface Wi-Fi."
+        if (( IWD_WAS_ACTIVE )); then
+            sudo systemctl start iwd.service || true
+        fi
+        exit 1
+    fi
+
+    sudo systemctl disable iwd.service
+    echo "[OK] NetworkManager ativo e Wi-Fi reconhecido."
+    echo "[OK] iwd desativado."
 
 fi
 
