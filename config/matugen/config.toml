@@ -29,4 +29,4 @@ post_hook = "python ~/.local/bin/update-omp-palette.py"
 [templates.fastfetch]
 input_path = "~/.config/matugen/templates/fastfetch.jsonc"
 output_path = "~/.cache/matugen/fastfetch.jsonc"
-post_hook = "python3 ~/.local/bin/saturate-fastfetch.py"
+post_hook = ""

@@ -67,29 +67,17 @@ palette.write_text(text)
 # Grava a configuração ativa
 target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
-# Atualiza o Kitty em execução
-kitty_pids = subprocess.run(
-    ["pgrep", "-x", "kitty"],
+# Atualiza o Kitty em execução usando SIGUSR1
+result = subprocess.run(
+    ["pkill", "-SIGUSR1", "-x", "kitty"],
     capture_output=True,
     text=True
-).stdout.splitlines()
+)
 
-if not kitty_pids:
-    print("AVISO: nenhum Kitty encontrado.")
-
-for kitty_pid in kitty_pids:
-    socket = f"unix:/tmp/kitty-{kitty_pid}"
-    result = subprocess.run(
-        ["kitten", "@", f"--to={socket}", "set-colors",
-         "--all", "--configured", str(palette)],
-        capture_output=True,
-        text=True
-    )
-
-    if result.returncode:
-        print(f"ERRO ao atualizar Kitty PID {kitty_pid}: {result.stderr.strip()}")
-    else:
-        print(f"Kitty PID {kitty_pid}: paleta atualizada.")
+if result.returncode == 0:
+    print("Configuração do Kitty recarregada.")
+else:
+    print("AVISO: não foi possível sinalizar o Kitty.")
 
 print("Paleta dinâmica aplicada ao Fastfetch:")
 for index, color in colors.items():

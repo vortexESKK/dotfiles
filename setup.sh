@@ -282,6 +282,26 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     curl -fsSL https://ohmyposh.dev/install.sh -o "$OMP_INSTALLER"
     bash "$OMP_INSTALLER" -d "$HOME_DIR/.local/bin"
     "$HOME_DIR/.local/bin/oh-my-posh" enable reload
+    ZSHRC="$HOME_DIR/.zshrc"
+    if [[ -f "$ZSHRC" ]] &&
+       ! grep -Fqx 'oh-my-posh enable reload' "$ZSHRC"; then
+        TMP_ZSHRC="$(mktemp)"
+        if awk '
+            !inserted && /oh-my-posh init zsh/ {
+                print "oh-my-posh enable reload"
+                inserted=1
+            }
+            { print }
+            END { if (!inserted) exit 3 }
+        ' "$ZSHRC" > "$TMP_ZSHRC"; then
+            cat "$TMP_ZSHRC" > "$ZSHRC"
+            echo "[OK] Reload automático do Oh My Posh configurado."
+        else
+            echo "[AVISO] Não encontrei a inicialização do Oh My Posh no .zshrc."
+        fi
+        rm -f "$TMP_ZSHRC"
+    fi
+
 
     rm -f "$OMP_INSTALLER"
     trap - EXIT
