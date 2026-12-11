@@ -243,7 +243,7 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
         exit 1
     fi
 
-    if [[ ! -f /boot/vmlinuz-linux-cachyos ]]; then
+    if ! sudo test -f /boot/vmlinuz-linux-cachyos; then
         echo "[ERRO] Kernel linux-cachyos não encontrado em /boot."
         exit 1
     fi
