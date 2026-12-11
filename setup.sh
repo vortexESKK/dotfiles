@@ -236,10 +236,20 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
 
     echo
     echo "========== GRUB =========="
-    echo "[INFO] Configurando o submenu de kernels..."
+    echo "[INFO] Configurando kernels e entradas do GRUB..."
 
     if ! command -v grub-mkconfig >/dev/null 2>&1 || [[ ! -f /etc/default/grub ]]; then
         echo "[ERRO] GRUB ou /etc/default/grub não encontrado."
+        exit 1
+    fi
+
+    if [[ ! -f /boot/vmlinuz-linux-cachyos ]]; then
+        echo "[ERRO] Kernel linux-cachyos não encontrado em /boot."
+        exit 1
+    fi
+
+    if [[ ! -x /etc/grub.d/30_uefi-firmware ]]; then
+        echo "[ERRO] Gerador UEFI Firmware Settings não está disponível."
         exit 1
     fi
 
@@ -247,17 +257,41 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
         sudo cp -a /etc/default/grub /etc/default/grub.dotfiles-backup
     fi
 
-    sudo sed -i -E '/^[[:space:]]*#?[[:space:]]*GRUB_DISABLE_SUBMENU=/d' /etc/default/grub
-    printf '%s\n' 'GRUB_DISABLE_SUBMENU=false' | sudo tee -a /etc/default/grub >/dev/null
+    sudo sed -i -E '/^[[:space:]]*#?[[:space:]]*GRUB_DEFAULT=/d; /^[[:space:]]*#?[[:space:]]*GRUB_DISABLE_SUBMENU=/d; /^[[:space:]]*#?[[:space:]]*GRUB_TOP_LEVEL=/d; /^[[:space:]]*#?[[:space:]]*GRUB_DISABLE_OS_PROBER=/d; /^[[:space:]]*#?[[:space:]]*GRUB_DISABLE_BOOTNEXT=/d' /etc/default/grub
+
+    printf '%s\n' \
+        'GRUB_DEFAULT=0' \
+        'GRUB_DISABLE_SUBMENU=false' \
+        'GRUB_TOP_LEVEL="/boot/vmlinuz-linux-cachyos"' \
+        'GRUB_DISABLE_OS_PROBER=true' \
+        'GRUB_DISABLE_BOOTNEXT=true' |
+        sudo tee -a /etc/default/grub >/dev/null
+
     sudo grub-mkconfig -o /boot/grub/grub.cfg
 
     if ! sudo grep -Eq "^[[:space:]]*submenu .*Advanced options" /boot/grub/grub.cfg; then
-        echo "[ERRO] O submenu Advanced options for Arch Linux não foi gerado."
+        echo "[ERRO] Advanced options for Arch Linux não foi gerado."
         exit 1
     fi
 
-    echo "[OK] GRUB atualizado com o submenu de kernels."
+    if ! sudo grep -q "UEFI Firmware Settings" /boot/grub/grub.cfg; then
+        echo "[ERRO] UEFI Firmware Settings não foi gerado."
+        exit 1
+    fi
 
+    if sudo grep -q "EFI BootNext" /boot/grub/grub.cfg; then
+        echo "[ERRO] Ainda existem entradas EFI BootNext no GRUB."
+        exit 1
+    fi
+
+    FIRST_KERNEL=$(sudo awk '/^menuentry / && !entry {entry=1; next} entry && /^[[:space:]]*linux[[:space:]]/ {print $2; exit}' /boot/grub/grub.cfg)
+
+    if [[ "$FIRST_KERNEL" != "/vmlinuz-linux-cachyos" ]]; then
+        echo "[ERRO] linux-cachyos não ficou como primeira entrada do GRUB."
+        exit 1
+    fi
+
+    echo "[OK] GRUB configurado com linux-cachyos padrão, submenu preservado e sem entradas EFI extras."
 
     echo
     echo "========== INSTALANDO AWWW =========="
