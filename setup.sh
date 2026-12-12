@@ -36,7 +36,7 @@ if [[ ! -f "$SCRIPT_DIR/install-deps.sh" || ! -d "$SCRIPT_DIR/config" ]]; then
     TMP_DIR="$(mktemp -d)"
     ARCHIVE="$TMP_DIR/dotfiles.tar.gz"
 
-    if ! curl -fL "https://github.com/vortexESKK/dotfiles/archive/refs/tags/v1.0.7.tar.gz" -o "$ARCHIVE"; then
+    if ! curl -fL "https://github.com/vortexESKK/dotfiles/archive/refs/heads/main.tar.gz" -o "$ARCHIVE"; then
         rm -rf "$TMP_DIR"
         echo "[ERRO] Não foi possível baixar o repositório."
         exit 1
