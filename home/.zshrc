@@ -32,7 +32,3 @@ fastfetch() {
     command /usr/bin/fastfetch --config "$HOME/.config/fastfetch/config.jsonc" "$@"
 }
 
-# Pokémon Colorscripts
-if command -v pokemon-colorscripts >/dev/null 2>&1; then
-    pokemon-colorscripts -r --shiny --no-title
-fi
