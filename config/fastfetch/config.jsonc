@@ -36,7 +36,7 @@
     {
       "type": "command",
       "key": "OS Age",
-      "text": "echo $(( ($(date +%s) - $(date -d '2026-12-03' +%s)) / 86400 )) days"
+      "text": "echo $(( ($(date +%s) - $(date -d '2026-12-16' +%s)) / 86400 )) days"
     },
     {
       "type": "shell",
