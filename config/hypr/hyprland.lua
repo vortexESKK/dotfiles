@@ -139,7 +139,7 @@ hl.bind("SUPER + ALT + O", hl.dsp.exec_cmd("$HOME/.local/bin/toggle-waybar"))
 
 -- Atalhos básicos
 hl.bind("SUPER + Q", hl.dsp.window.close())
-hl.bind("SUPER + E", hl.dsp.exec_cmd("dolphin"))
+hl.bind("SUPER + E", hl.dsp.exec_cmd("nemo"))
 hl.bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + S", hl.dsp.window.float({ action = "toggle" }))
 
