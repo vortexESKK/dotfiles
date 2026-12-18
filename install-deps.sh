@@ -39,6 +39,7 @@ OFFICIAL=(
     pipewire-pulse wireplumber polkit polkit-kde-agent dolphin firefox
     xdg-desktop-portal xdg-desktop-portal-gtk
     xdg-desktop-portal-hyprland imagemagick ffmpeg gettext gcc make
+    base-devel tk hyfetch macchina pfetch-rs obs-studio unrar zip
 )
 
 MISSING=()

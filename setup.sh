@@ -389,6 +389,37 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
     mkdir -p "$BUILD_ROOT" "$HOME_DIR/.local/bin"
 
     echo
+    echo
+    echo "========== STEAM HOUR FARM =========="
+
+    echo "[INFO] Instalando dependências de compilação..."
+    sudo pacman -S --needed base-devel git python tk
+
+    if [[ ! -d "$BUILD_ROOT/bdk-steam-hour-farm/.git" ]]; then
+        git clone https://github.com/vortexESKK/bdk-steam-hour-farm.git "$BUILD_ROOT/bdk-steam-hour-farm"
+    else
+        git -C "$BUILD_ROOT/bdk-steam-hour-farm" pull --ff-only
+    fi
+
+    (
+        cd "$BUILD_ROOT/bdk-steam-hour-farm/packaging"
+        makepkg -si
+    )
+
+    echo
+    echo "========== KONATA DANCER LINUX =========="
+
+    if [[ ! -d "$BUILD_ROOT/konata-dancer-linux/.git" ]]; then
+        git clone https://github.com/vortexESKK/konata-dancer-linux.git "$BUILD_ROOT/konata-dancer-linux"
+    else
+        git -C "$BUILD_ROOT/konata-dancer-linux" pull --ff-only
+    fi
+
+    (
+        cd "$BUILD_ROOT/konata-dancer-linux"
+        makepkg -si
+    )
+
     echo "========== LAVAT =========="
 
     if [[ ! -d "$BUILD_ROOT/lavat/.git" ]]; then
@@ -469,6 +500,15 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
 
     echo
     echo "Extras instalados."
+
+    echo
+    echo "[INFO] Configurando GTK para tema escuro..."
+    mkdir -p "$HOME_DIR/.config/gtk-3.0"
+    cat > "$HOME_DIR/.config/gtk-3.0/settings.ini" <<'GTK_EOF'
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-application-prefer-dark-theme=1
+GTK_EOF
 
     echo
     echo "========== NETWORKMANAGER: ETAPA FINAL =========="
