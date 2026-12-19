@@ -511,6 +511,68 @@ gtk-application-prefer-dark-theme=1
 GTK_EOF
 
     echo
+
+    echo
+    echo "========== APPIMAGELAUNCHER =========="
+
+    echo "[INFO] Instalando dependências de compilação..."
+    if ! sudo pacman -S --needed \
+        base-devel git cmake glib2 cairo librsvg fuse2 squashfuse \
+        libarchive libappimage libxpm qt5-base qt5-declarative \
+        qt5-tools curl boost patchelf; then
+        echo "[ERRO] Não foi possível instalar as dependências do AppImageLauncher."
+        exit 1
+    fi
+
+    APPIMAGE_SRC="$BUILD_ROOT/AppImageLauncher"
+
+    if ! mkdir -p "$BUILD_ROOT"; then
+        echo "[ERRO] Não foi possível criar o diretório de compilação."
+        exit 1
+    fi
+
+    if [[ ! -d "$APPIMAGE_SRC/.git" ]]; then
+        if ! git clone --branch stable --recurse-submodules \
+            https://github.com/TheAssassin/AppImageLauncher.git \
+            "$APPIMAGE_SRC"; then
+            echo "[ERRO] Falha ao baixar o AppImageLauncher."
+            exit 1
+        fi
+    else
+        if ! git -C "$APPIMAGE_SRC" switch stable ||
+           ! git -C "$APPIMAGE_SRC" pull --ff-only ||
+           ! git -C "$APPIMAGE_SRC" submodule update --init --recursive; then
+            echo "[ERRO] Falha ao atualizar o código do AppImageLauncher."
+            exit 1
+        fi
+    fi
+
+    echo "[INFO] Configurando AppImageLauncher..."
+    if ! cmake -S "$APPIMAGE_SRC" -B "$APPIMAGE_SRC/build" \
+        -DCMAKE_INSTALL_PREFIX=/usr/local \
+        -DUSE_SYSTEM_BOOST=true \
+        -DUSE_SYSTEM_LIBAPPIMAGE=ON \
+        -DBUILD_TESTING=OFF \
+        -DENABLE_UPDATE_HELPER=OFF \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5; then
+        echo "[ERRO] Falha na configuração do AppImageLauncher."
+        exit 1
+    fi
+
+    echo "[INFO] Compilando AppImageLauncher..."
+    if ! cmake --build "$APPIMAGE_SRC/build" --parallel; then
+        echo "[ERRO] Falha na compilação do AppImageLauncher."
+        exit 1
+    fi
+
+    echo "[INFO] Instalando AppImageLauncher..."
+    if ! sudo cmake --install "$APPIMAGE_SRC/build"; then
+        echo "[ERRO] Falha na instalação do AppImageLauncher."
+        exit 1
+    fi
+
+    echo "[OK] AppImageLauncher compilado e instalado."
+
     echo "========== NETWORKMANAGER: ETAPA FINAL =========="
 
     echo "[INFO] Instalando NetworkManager e wpa_supplicant..."
