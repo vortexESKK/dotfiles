@@ -124,6 +124,13 @@ hl.animation({ leaf = "layers", enabled = true, speed = 3, bezier = "menu_decel"
 hl.animation({ leaf = "workspaces", enabled = true, speed = 7, bezier = "menu_decel", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "md3_decel", style = "slidevert" })
 
+-- Corrige artefatos da animação de seleção do Slurp
+hl.layer_rule({
+    name = "selection-layer-no-anim",
+    match = { namespace = "selection" },
+    no_anim = true,
+})
+
 -- Inicialização
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
