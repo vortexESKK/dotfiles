@@ -519,12 +519,22 @@ GTK_EOF
     if ! sudo pacman -S --needed \
         base-devel git cmake glib2 cairo librsvg fuse2 squashfuse \
         libarchive libappimage libxpm qt5-base qt5-declarative \
-        qt5-tools curl boost patchelf; then
+        qt5-tools curl boost patchelf jq; then
         echo "[ERRO] Não foi possível instalar as dependências do AppImageLauncher."
         exit 1
     fi
 
     APPIMAGE_SRC="$BUILD_ROOT/AppImageLauncher"
+    APPIMAGE_VERSION="$(curl -fsSL \
+        https://api.github.com/repos/TheAssassin/AppImageLauncher/releases/latest |
+        jq -er '.tag_name')"
+
+    if [[ -z "$APPIMAGE_VERSION" ]]; then
+        echo "[ERRO] Não foi possível detectar a versão mais recente do AppImageLauncher."
+        exit 1
+    fi
+
+    echo "[INFO] Versão mais recente encontrada: $APPIMAGE_VERSION"
 
     if ! mkdir -p "$BUILD_ROOT"; then
         echo "[ERRO] Não foi possível criar o diretório de compilação."
@@ -532,22 +542,23 @@ GTK_EOF
     fi
 
     if [[ ! -d "$APPIMAGE_SRC/.git" ]]; then
-        if ! git clone --branch stable --recurse-submodules \
+        if ! git clone --branch "$APPIMAGE_VERSION" --recurse-submodules \
             https://github.com/TheAssassin/AppImageLauncher.git \
             "$APPIMAGE_SRC"; then
             echo "[ERRO] Falha ao baixar o AppImageLauncher."
             exit 1
         fi
     else
-        if ! git -C "$APPIMAGE_SRC" switch stable ||
-           ! git -C "$APPIMAGE_SRC" pull --ff-only ||
+        if ! git -C "$APPIMAGE_SRC" fetch --force origin \
+                "refs/tags/$APPIMAGE_VERSION:refs/tags/$APPIMAGE_VERSION" ||
+           ! git -C "$APPIMAGE_SRC" checkout --detach "$APPIMAGE_VERSION" ||
            ! git -C "$APPIMAGE_SRC" submodule update --init --recursive; then
             echo "[ERRO] Falha ao atualizar o código do AppImageLauncher."
             exit 1
         fi
     fi
 
-    echo "[INFO] Configurando AppImageLauncher..."
+    echo "[INFO] Configurando AppImageLauncher $APPIMAGE_VERSION..."
     if ! cmake -S "$APPIMAGE_SRC" -B "$APPIMAGE_SRC/build" \
         -DCMAKE_INSTALL_PREFIX=/usr/local \
         -DUSE_SYSTEM_BOOST=true \
@@ -560,18 +571,24 @@ GTK_EOF
     fi
 
     echo "[INFO] Compilando AppImageLauncher..."
-    if ! cmake --build "$APPIMAGE_SRC/build" --parallel; then
+    if ! cmake --build "$APPIMAGE_SRC/build" --parallel 2; then
         echo "[ERRO] Falha na compilação do AppImageLauncher."
         exit 1
     fi
 
     echo "[INFO] Instalando AppImageLauncher..."
-    if ! sudo cmake --install "$APPIMAGE_SRC/build"; then
+    if ! sudo cmake --install "$APPIMAGE_SRC/build" ||
+       ! sudo ldconfig; then
         echo "[ERRO] Falha na instalação do AppImageLauncher."
         exit 1
     fi
 
-    echo "[OK] AppImageLauncher compilado e instalado."
+    systemctl --user daemon-reload
+    if systemctl --user cat appimagelauncherd.service >/dev/null 2>&1; then
+        systemctl --user restart appimagelauncherd.service
+    fi
+
+    echo "[OK] AppImageLauncher $APPIMAGE_VERSION compilado e instalado."
 
     echo "========== NETWORKMANAGER: ETAPA FINAL =========="
 
