@@ -307,10 +307,10 @@ if [[ "$MODE" == "apply" ]] && (( FAILED == 0 )); then
 
 
     echo
-    echo "========== PAMIXER E DOLPHIN =========="
-    sudo pacman -S --needed pamixer dolphin xdg-utils
-    xdg-mime default org.kde.dolphin.desktop inode/directory
-    xdg-mime default org.kde.dolphin.desktop application/x-directory
+    echo "========== PAMIXER E NEMO =========="
+    sudo pacman -S --needed pamixer nemo xdg-utils
+    xdg-mime default org.kde.nemo.desktop inode/directory
+    xdg-mime default org.kde.nemo.desktop application/x-directory
 
     echo
     echo
@@ -589,6 +589,19 @@ GTK_EOF
     fi
 
     echo "[OK] AppImageLauncher $APPIMAGE_VERSION compilado e instalado."
+
+    echo
+    echo "========== K-ON DESKTOP MASCOT =========="
+
+    MASCOT_DIR="$HOME_DIR/Downloads/k-on-mascots"
+
+    if [[ -d "$MASCOT_DIR/.git" ]]; then
+        git -C "$MASCOT_DIR" pull --ff-only
+    else
+        git clone https://github.com/vortexESKK/k-on-desktop-mascot-linux.git "$MASCOT_DIR"
+    fi
+
+    bash "$MASCOT_DIR/instalar.sh"
 
     echo "========== NETWORKMANAGER: ETAPA FINAL =========="
 
